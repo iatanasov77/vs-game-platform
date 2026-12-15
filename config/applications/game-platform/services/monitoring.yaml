@@ -1,0 +1,25 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+    
+    #####################################################################################
+    # https://symfony.com/doc/current/messenger.html#manually-configuring-handlers
+    #####################################################################################
+    App\Component\ApplicationMonitoring\Handler\RabbitMqHandler:
+        tags: [ { name: messenger.message_handler, bus: rabbitmq.bus } ]
+        arguments:
+            - '@parameter_bag'
+            - '@mailer'
+    
+    App\Component\ApplicationMonitoring\Handler\KafkaTopicDemoHandler:
+        tags: [ { name: messenger.message_handler, bus: kafka_topic_demo.bus } ]
+        arguments:
+            - '@parameter_bag'
+            - '@mailer'
+    
+    App\Component\ApplicationMonitoring\Handler\KafkaTopicTestHandler:
+        tags: [ { name: messenger.message_handler, bus: kafka_topic_test.bus } ]
+        arguments:
+            - '@parameter_bag'
+            - '@mailer'

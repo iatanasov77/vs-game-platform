@@ -6,6 +6,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 use Vankosoft\ApplicationBundle\Component\Status;
+use App\Component\Manager\MercureManager;
 use App\Component\ServerSentEvent\MercureTokenProvider;
 
 /**
@@ -21,17 +22,26 @@ class MercureGetSubscriptionsController extends AbstractController
     /** @var HttpClientInterface */
     private $httpClient;
     
-    public function __construct( MercureTokenProvider $jwtFactory, HttpClientInterface $httpClient, )
-    {
-        $this->jwtFactory   = $jwtFactory;
-        $this->httpClient   = $httpClient;
+    /** @var MercureManager */
+    private $mercureManager;
+    
+    public function __construct(
+        MercureManager $mercureManager,
+        MercureTokenProvider $jwtFactory,
+        HttpClientInterface $httpClient
+    ) {
+        $this->mercureManager   = $mercureManager;
+        $this->jwtFactory       = $jwtFactory;
+        $this->httpClient       = $httpClient;
+        
+        $this->mercureManager->Subscribe( "{$this->jwtFactory->getPublicUrl()}/subscriptions" );
     }
     
     public function index( Request $request ): JsonResponse
     {
         $jwt            = $this->jwtFactory->getJwt();
         
-        $subscriptions  = $this->httpClient->request( 'GET', $this->jwtFactory->getPublicUrl() . '/subscriptions', [
+        $subscriptions  = $this->httpClient->request( 'GET', "{$this->jwtFactory->getPublicUrl()}/subscriptions", [
             'headers' => [
                 'Authorization' => 'Bearer ' . $jwt,
                 'Content-Type' => 'application/ld+json',

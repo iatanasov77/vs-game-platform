@@ -29,6 +29,8 @@ services:
         arguments:
             - '@mercure.hub.default.jwt.factory'
             - '%env(MERCURE_PUBLIC_URL)%'
+            - '%env(MERCURE_PUBLISH_URL)%'
+            - '%env(MERCURE_AUDIENCE_URL)%'
     
     app_mercure_publisher:
         class: App\Component\ServerSentEvent\MercurePublisher

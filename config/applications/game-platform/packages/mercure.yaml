@@ -11,7 +11,7 @@ mercure:
                 
                 # Define the required default claims here:
                 claims:
-                    aud: 'http://mercure-hub.game-platform.lh/.well-known/mercure'
+                    aud: '%env(MERCURE_AUDIENCE_URL)%'
                     iss: 'https://localhost'
                     sub: 'my-service-subject'
                     client_id: 'https://localhost'

@@ -119,6 +119,7 @@ services:
         tags: ['controller.service_arguments']
         autowire: true
         arguments:
+            - '@app_mercure_manager'
             - '@vs_api.mercure_token_provider'
             - '@http_client'
     

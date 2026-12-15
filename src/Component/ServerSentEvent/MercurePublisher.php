@@ -62,6 +62,7 @@ final class MercurePublisher
         );
         
         $this->hub->publish( $update );
+        $this->logger->log( "Mercure Publisher Data Published: {$publishData}" );
     }
     
     public function publishRequest( Request $request, Update $update ): void

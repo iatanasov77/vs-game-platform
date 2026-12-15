@@ -24,6 +24,8 @@ services:
         arguments:
             - '@mercure.hub.default.jwt.factory'
             - '%env(MERCURE_PUBLIC_URL)%'
+            - '%env(MERCURE_PUBLISH_URL)%'
+            - '%env(MERCURE_AUDIENCE_URL)%'
     
     app_mercure_publisher:
         class: App\Component\ServerSentEvent\MercurePublisher
@@ -39,8 +41,10 @@ services:
         class: App\Component\Manager\MercureManager
         public: true
         arguments:
-            - '@doctrine'
+            - '%env(MERCURE_URL)%'
+            - '@vs_api.mercure_token_provider'
             - '@app_mercure_publisher'
+            - '@doctrine'
             - '@vs_users.security_bridge'
             - '@app_mercure_logger'
             - '@serializer'

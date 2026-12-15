@@ -12,10 +12,22 @@ final class MercureTokenProvider implements TokenProviderInterface
     /** @var string */
     private $publicUrl;
     
-    public function __construct( TokenFactoryInterface $jwtFactory, string $publicUrl )
-    {
+    /** @var string */
+    private $publishUrl;
+    
+    /** @var string */
+    private $audiencehUrl;
+    
+    public function __construct(
+        TokenFactoryInterface $jwtFactory,
+        string $publicUrl,
+        string $publishUrl,
+        string $audiencehUrl
+    ) {
         $this->jwtFactory   = $jwtFactory;
         $this->publicUrl    = $publicUrl;
+        $this->publishUrl   = $publishUrl;
+        $this->audiencehUrl = $audiencehUrl;
     }
     
     public function getJwt(): string
@@ -27,11 +39,10 @@ final class MercureTokenProvider implements TokenProviderInterface
                 new Grant( ['payload'], [] ),
             ],
             [
-                // 'aud'       => "http://mercure-hub.game-platform.lh/.well-known/mercure",
-                'aud'       => $this->publicUrl,
+                'aud'       => $this->audiencehUrl,
                 'iss'       => 'https://localhost',
                 'client_id' => 'https://localhost',
-                'sub'       => 'my-service-subject',
+                'sub'       => 'my-service-subject',    // Here Should Set: urn:uuid ...
             ]
         );
     }

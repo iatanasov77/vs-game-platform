@@ -113,6 +113,7 @@ Encore.configureDefinePlugin( ( options ) => {
     options.DEV_BACKEND_URL     = JSON.stringify( process.env.DEV_BACKEND_URL );
     options.MERCURE_URL         = JSON.stringify( process.env.MERCURE_URL );
     options.MERCURE_PUBLIC_URL  = JSON.stringify( process.env.MERCURE_PUBLIC_URL );
+    options.MERCURE_PUBLISH_URL = JSON.stringify( process.env.MERCURE_PUBLISH_URL );
     options.MERCURE_JWT_SECRET  = JSON.stringify( process.env.MERCURE_JWT_SECRET );
 });
 

@@ -140,7 +140,7 @@ export class EventSourceService
             "Content-Type": "application/x-www-form-urlencoded",
         };
         
-        const response = await fetch( `${context.mercureHost}/subscriptions`, {
+        const response = await fetch( `${context.mercurePublishHost}/subscriptions`, {
             headers: headers,
         });
         

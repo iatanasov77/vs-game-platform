@@ -5,16 +5,53 @@ framework:
         buses:
             async: ~
             doctrine.bus: ~
-            rabbitmq.bus: ~
+            
+            rabbitmq_hello.bus: ~
+            rabbitmq_direct_logs.bus: ~
+            
             kafka_topic_demo.bus: ~
             kafka_topic_test.bus: ~
 
+        #################################################################################
+        # symfony/amqp-messenger
+        # -------------------------
         # https://symfony.com/doc/current/messenger.html#transport-configuration
+        # 
+        # Alternative: jwage/phpamqplib-messenger
+        # ------------------------------------------
+        # https://github.com/jwage/phpamqplib-messenger/blob/main/docs/index.md
+        #################################################################################
         transports:
             async: "%env(MAILER_DSN)%"
             doctrine_bus: '%env(DOCTRINE_TRANSPORT_DSN)%'
             
-            rabbitmq_bus: '%env(RABBIRMQ_TRANSPORT_DSN)%'
+            rabbitmq_hello_bus:
+                dsn: '%env(RABBIRMQ_TRANSPORT_DSN)%'
+                options:
+                    #exchange:
+                    #    name: direct_logs
+                    queues:
+                        hello: ~
+            
+            rabbitmq_direct_logs_bus:
+                dsn: '%env(RABBIRMQ_TRANSPORT_DSN)%'
+                options:
+                    exchange:
+                        name: direct_logs
+                        type: 'direct'
+                    queues:
+                        logs_crytical: ~
+                        logs_warning: ~
+            
+            rabbitmq_topic_logs_bus:
+                dsn: '%env(RABBIRMQ_TRANSPORT_DSN)%'
+                options:
+                    exchange:
+                        name: topic_logs
+                        type: 'topic'
+                    queues:
+                        topic_logs_notification:
+                            binding_keys: ['topic_logs.event.created']
             
             #############################################################################
             # For Message to Kafka Now I Use:
@@ -73,7 +110,10 @@ framework:
             'Symfony\Component\Mailer\Messenger\SendEmailMessage': async
             'Vankosoft\ApplicationBundle\Component\ApplicationMonitoring\Message\SampleMessage': doctrine_bus
             'Vankosoft\ApplicationBundle\Component\ApplicationMonitoring\Message\DoctrineMessage': doctrine_bus
-            'App\Component\ApplicationMonitoring\Message\RabbitMqMessage': rabbitmq_bus
+            
+            'App\Component\ApplicationMonitoring\Message\RabbitMqHelloMessage': rabbitmq_hello_bus
+            'App\Component\ApplicationMonitoring\Message\RabbitMqDirectLogsMessage': rabbitmq_direct_logs_bus
+            
             'App\Component\ApplicationMonitoring\Message\KafkaTopicDemoMessage': kafka_topic_demo_bus
             'App\Component\ApplicationMonitoring\Message\KafkaTopicTestMessage': kafka_topic_test_bus
             

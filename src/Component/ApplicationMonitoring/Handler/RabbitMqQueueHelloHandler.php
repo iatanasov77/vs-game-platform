@@ -6,7 +6,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
-use App\Component\ApplicationMonitoring\Message\RabbitMqMessage;
+use App\Component\ApplicationMonitoring\Message\RabbitMqHelloMessage;
 
 #[AsMessageHandler]
 final class RabbitMqQueueHelloHandler
@@ -30,9 +30,9 @@ final class RabbitMqQueueHelloHandler
         $this->agentMail    = $this->params->get( 'vs_application.agent_target_email' );
     }
     
-    public function __invoke( RabbitMqMessage $message )
+    public function __invoke( RabbitMqHelloMessage $message )
     {
-        \print_r( "RabbitMqMessageHandler handled the message: {$message->getContent()}" );
+        \print_r( "RabbitMqQueueHelloHandler handled the message: {$message->getContent()}" );
         
         $email = ( new TemplatedEmail() )
                 ->from( $this->agentMail )

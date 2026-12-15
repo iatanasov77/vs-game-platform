@@ -41,8 +41,7 @@ final class KafkaTopicDemoHandler
                     ->subject( "[VankoSoft Monitoring] Kafka Topic Message" )
                     ->htmlTemplate( '@VSApplication/ApplicationMonitoring/kafka_message.html.twig' )
                     ->context([
-                        'transport' => 'kafka_topic_demo_bus',
-                        'topic'     => 'demo',
+                        'topic'     => $message->getTopic(),
                         'message'   => $message->getContent(),
                     ]);
         

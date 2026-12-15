@@ -6,7 +6,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
-use Vankosoft\ApplicationBundle\Component\ApplicationMonitoring\Message\KafkaTopicDemoMessage;
+use App\Component\ApplicationMonitoring\Message\KafkaTopicDemoMessage;
 
 #[AsMessageHandler]
 final class KafkaTopicDemoHandler

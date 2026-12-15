@@ -6,7 +6,7 @@ services:
     #####################################################################################
     # https://symfony.com/doc/current/messenger.html#manually-configuring-handlers
     #####################################################################################
-    App\Component\ApplicationMonitoring\Handler\RabbitMqHandler:
+    App\Component\ApplicationMonitoring\Handler\RabbitMqQueueHelloHandler:
         tags: [ { name: messenger.message_handler, bus: rabbitmq.bus } ]
         arguments:
             - '@parameter_bag'

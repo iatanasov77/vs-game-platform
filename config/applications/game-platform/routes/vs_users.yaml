@@ -1,11 +1,3 @@
-vs_user_authentication:
-    resource: "@VSUsersBundle/Resources/config/routing/authentication.yml"
-    prefix:   /
-    
-vs_user_proffile:
-    resource: "@VSUsersBundle/Resources/config/routing/profile.yml"
-    prefix:   /
-
 app_login:
     path: /login
     controller: App\Controller\GamePlatform\AuthController::login
@@ -33,3 +25,12 @@ vs_users_forgot_password_form:
 vs_users_forgot_password_reset:
     path:     /forgot-password/reset/{token}
     controller: App\Controller\GamePlatform\ForgotPasswordController::resetAction
+
+vs_user_authentication:
+    resource: "@VSUsersBundle/Resources/config/routing/authentication.yml"
+    prefix:   /
+    
+vs_user_proffile:
+    resource: "@VSUsersBundle/Resources/config/routing/profile.yml"
+    prefix:   /
+    

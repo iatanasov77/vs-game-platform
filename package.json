@@ -3,7 +3,11 @@
     "private": true,
     "scripts": {
         "dev-server": "encore dev-server",
+        
+        "predev": "monitoring.sh stop",
         "dev": "./node_modules/@symfony/webpack-encore/bin/encore.js dev",
+        "postdev": "monitoring.sh start",
+        
         "watch": "./node_modules/@symfony/webpack-encore/bin/encore.js dev --watch",
         "build": "./node_modules/@symfony/webpack-encore/bin/encore.js production --progress"
     },

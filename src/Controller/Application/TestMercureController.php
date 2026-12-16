@@ -31,7 +31,7 @@ class TestMercureController extends AbstractController
     /** @var MercureLogger */
     private $logger;
     
-    /** @var MercureLogger */
+    /** @var MercurePublisher */
     private $mercurePublisher;
     
     /** @var RepositoryInterface */

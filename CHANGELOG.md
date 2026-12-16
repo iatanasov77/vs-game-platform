@@ -1,3 +1,21 @@
+2.1.1	|	Release date: **16.12.2026**
+============================================
+* New Features:
+  - Add Game Lobby Buttons.
+  - Remove OLD Component that Select Game Room.
+  - Improve Create Game Room Dialog.
+  - Try to Track Game On Destroy Event.
+  - Create User Activity Tracking Service.
+  - Create User Message Dialog.
+  - Create Mercure Disconnect Action.
+  - Create Mercure Subscriptions Page.
+  - Create Application Monitoring.
+  - Testing Application Monitoring.
+  - Fix Login Page.
+  - Fix HTTP Client For Mercure Publish.
+  - Fix Application Logout.
+
+
 2.1.0	|	Release date: **09.11.2026**
 ============================================
 * New Features:

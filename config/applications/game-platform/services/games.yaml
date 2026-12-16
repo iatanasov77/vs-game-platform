@@ -23,11 +23,20 @@ services:
         autowire: true
         autoconfigure: true
     
+    vs_api.mercure_jwt_factory:
+        class: Symfony\Component\Mercure\Jwt\LcobucciFactory
+        public: true
+        arguments:
+            - '%env(MERCURE_JWT_SECRET)%'
+        tags: ['mercure.jwt.factory']
+    
     vs_api.mercure_token_provider:
         class: App\Component\ServerSentEvent\MercureTokenProvider
         public: true
         arguments:
             - '@mercure.hub.default.jwt.factory'
+            #- '@vs_api.mercure_jwt_factory'
+            
             - '%env(MERCURE_PUBLIC_URL)%'
             - '%env(MERCURE_PUBLISH_URL)%'
             - '%env(MERCURE_AUDIENCE_URL)%'

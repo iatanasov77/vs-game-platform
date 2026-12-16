@@ -6,6 +6,8 @@ mercure:
             protocol_version: '1.0'
             
             jwt:
+                # provider: vs_api.mercure_token_provider
+                
                 secret: '%env(MERCURE_JWT_SECRET)%'
                 publish: '*'
                 

@@ -33,3 +33,4 @@ vs_users_forgot_password_form:
 vs_users_forgot_password_reset:
     path:     /forgot-password/reset/{token}
     controller: App\Controller\GamePlatform\ForgotPasswordController::resetAction
+    

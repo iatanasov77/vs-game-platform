@@ -6,12 +6,14 @@ mercure:
             protocol_version: '1.0'
             
             jwt:
+                # provider: vs_api.mercure_token_provider
+                
                 secret: '%env(MERCURE_JWT_SECRET)%'
                 publish: '*'
                 
                 # Define the required default claims here:
                 claims:
-                    aud: 'http://mercure-hub.game-platform.lh/.well-known/mercure'
+                    aud: '%env(MERCURE_AUDIENCE_URL)%'
                     iss: 'https://localhost'
                     sub: 'my-service-subject'
                     client_id: 'https://localhost'

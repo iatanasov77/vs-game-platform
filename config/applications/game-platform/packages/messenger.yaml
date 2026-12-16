@@ -1,0 +1,126 @@
+framework:
+    messenger:
+        default_bus: async
+        
+        buses:
+            async: ~
+            doctrine.bus: ~
+            
+            rabbitmq_hello.bus: ~
+            rabbitmq_direct_logs.bus: ~
+            
+            kafka_topic_demo.bus: ~
+            kafka_topic_test.bus: ~
+
+        #################################################################################
+        # symfony/amqp-messenger
+        # -------------------------
+        # https://symfony.com/doc/current/messenger.html#transport-configuration
+        # 
+        # Alternative: jwage/phpamqplib-messenger
+        # ------------------------------------------
+        # https://github.com/jwage/phpamqplib-messenger/blob/main/docs/index.md
+        #################################################################################
+        transports:
+            async: "%env(MAILER_DSN)%"
+            doctrine_bus: '%env(DOCTRINE_TRANSPORT_DSN)%'
+            
+            rabbitmq_hello_bus:
+                dsn: '%env(RABBIRMQ_TRANSPORT_DSN)%'
+                options:
+                    #exchange:
+                    #    name: direct_logs
+                    queues:
+                        hello: ~
+            
+            rabbitmq_direct_logs_bus:
+                dsn: '%env(RABBIRMQ_TRANSPORT_DSN)%'
+                options:
+                    exchange:
+                        name: direct_logs
+                        type: 'direct'
+                    queues:
+                        logs_crytical: ~
+                        logs_warning: ~
+            
+            rabbitmq_topic_logs_bus:
+                dsn: '%env(RABBIRMQ_TRANSPORT_DSN)%'
+                options:
+                    exchange:
+                        name: topic_logs
+                        type: 'topic'
+                    queues:
+                        topic_logs_notification:
+                            binding_keys: ['topic_logs.event.created']
+            
+            #############################################################################
+            # For Message to Kafka Now I Use:
+            # -------------------------------
+            # koco/messenger-kafka
+            #
+            # But I Can Use Packages:
+            # Manual: https://symfony.com/doc/current/messenger.html#transports-async-queued-messages
+            # ------------------------------------------------------------------------------------------
+            # sroze/messenger-enqueue-transport
+            # enqueue/rdkafka
+            #############################################################################
+            kafka_topic_demo_bus:
+                dsn: '%env(KAFKA_TRANSPORT_DSN)%'
+                
+                # serializer: App\Infrastructure\Messenger\MySerializer
+                options:
+                    flushTimeout: 10000
+                    flushRetries: 5
+                    topic:
+                        name: 'demo'
+            
+            kafka_topic_test_bus:
+                dsn: '%env(KAFKA_TRANSPORT_DSN)%'
+                
+                # serializer: App\Infrastructure\Messenger\MySerializer
+                options:
+                    flushTimeout: 10000
+                    flushRetries: 5
+                    topic:
+                        name: 'test'
+
+            kafka_topic_demo_consumer:
+                dsn: '%env(KAFKA_TRANSPORT_DSN)%'
+                # serializer: App\Infrastructure\Messenger\MySerializer
+                options:
+                    commitAsync: true
+                    receiveTimeout: 10000
+                    topic:
+                        name: "demo"
+                    kafka_conf:
+                        group.id: 'demo-group' # should be unique per consumer
+            
+            kafka_topic_test_consumer:
+                dsn: '%env(KAFKA_TRANSPORT_DSN)%'
+                # serializer: App\Infrastructure\Messenger\MySerializer
+                options:
+                    commitAsync: true
+                    receiveTimeout: 10000
+                    topic:
+                        name: "test"
+                    kafka_conf:
+                        group.id: 'test-group' # should be unique per consumer
+
+        routing:
+            'Symfony\Component\Mailer\Messenger\SendEmailMessage': async
+            'Vankosoft\ApplicationBundle\Component\ApplicationMonitoring\Message\SampleMessage': doctrine_bus
+            'Vankosoft\ApplicationBundle\Component\ApplicationMonitoring\Message\DoctrineMessage': doctrine_bus
+            
+            'App\Component\ApplicationMonitoring\Message\RabbitMqHelloMessage': rabbitmq_hello_bus
+            'App\Component\ApplicationMonitoring\Message\RabbitMqDirectLogsMessage': rabbitmq_direct_logs_bus
+            
+            'App\Component\ApplicationMonitoring\Message\KafkaTopicDemoMessage': kafka_topic_demo_bus
+            'App\Component\ApplicationMonitoring\Message\KafkaTopicTestMessage': kafka_topic_test_bus
+            
+# when@test:
+#    framework:
+#        messenger:
+#            transports:
+#                # replace with your transport name here (e.g., my_transport: 'in-memory://')
+#                # For more Messenger testing tools, see https://github.com/zenstruck/messenger-test
+#                async: 'in-memory://'

@@ -2,10 +2,13 @@
 
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Serializer\Encoder\JsonEncoder;
+use Symfony\Component\HttpClient\Chunk\ServerSentEvent;
+use Symfony\Component\HttpClient\EventSourceHttpClient;
 use Doctrine\Persistence\ManagerRegistry;
 use Sylius\Component\Resource\Factory\FactoryInterface;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 use Vankosoft\UsersBundle\Security\SecurityBridge;
+use App\Component\ServerSentEvent\MercureTokenProvider;
 use App\Component\ServerSentEvent\MercurePublisher;
 use App\Component\Logger\MercureLogger;
 use App\Component\GameTeam;
@@ -18,6 +21,7 @@ use App\Component\Dto\Actions\TestMercureMessageActionDto;
 use App\Component\Dto\Actions\GameLobbyCreatedActionDto;
 use App\Component\Dto\Actions\JoinGameLobbyActionDto;
 use App\Component\Dto\Actions\LeaveGameLobbyActionDto;
+use App\Component\Dto\Actions\MercureDisconnectPlayerActionDto;
 
 // Types
 use App\Component\GamePlatform;
@@ -30,15 +34,12 @@ use App\Entity\GamePlay;
 use App\Entity\GamePlayer;
 use App\Entity\TempPlayer;
 
-class MercureManager
+class MercureManager extends AbstractMercureManager
 {
     use GameRoomObjectTrait;
     
     /** @var ManagerRegistry */
     private $doctrine;
-    
-    /** @var MercurePublisher */
-    private $mercurePublisher;
     
     /** @var SecurityBridge */
     private $vsSecurityBridge;
@@ -68,8 +69,10 @@ class MercureManager
     private $gameTeamService;
     
     public function __construct(
-        ManagerRegistry $doctrine,
+        string $mercureUrl,
+        MercureTokenProvider $mercureTokenProvider,
         MercurePublisher $mercurePublisher,
+        ManagerRegistry $doctrine,
         SecurityBridge $vsSecurityBridge,
         MercureLogger $logger,
         SerializerInterface $serializer,
@@ -80,8 +83,9 @@ class MercureManager
         FactoryInterface $tempPlayersFactory,
         GameTeam $gameTeamService
     ) {
+        parent::__construct( $mercureUrl, $mercureTokenProvider, $mercurePublisher );
+        
         $this->doctrine             = $doctrine;
-        $this->mercurePublisher     = $mercurePublisher;
         $this->vsSecurityBridge     = $vsSecurityBridge;
         $this->logger               = $logger;
         $this->serializer           = $serializer;
@@ -104,7 +108,9 @@ class MercureManager
             $action = $this->serializer->deserialize( $actionText, TestMercureMessageActionDto::class, JsonEncoder::FORMAT );
             
             $this->mercurePublisher->publishData( $topic, $action );
+            
             $json = $this->serializer->serialize( $action, JsonEncoder::FORMAT );
+            $this->logger->log( "Mercure Test Message Published !!!", 'MercureManager' );
             
             return $json;
         } else if ( $actionName == MercureActionNames::createGameLobby ) {
@@ -153,6 +159,10 @@ class MercureManager
             
             $this->mercurePublisher->publishData( $topic, $action );
             $json = $this->serializer->serialize( $action, JsonEncoder::FORMAT );
+            
+            return $json;
+        } else if ( $actionName == MercureActionNames::disconnectPlayer ) {
+            $action = $this->serializer->deserialize( $actionText, MercureDisconnectPlayerActionDto::class, JsonEncoder::FORMAT );
             
             return $json;
         }

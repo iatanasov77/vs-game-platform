@@ -6,11 +6,14 @@ const { context } = require( '../context' );
 import { BehaviorSubject, Observable, tap, map, of } from 'rxjs';
 import { LocalStorageService } from './local-storage.service';
 import { AuthService } from './auth.service';
+import { EventSourceService } from './event-source.service';
 import { AppConstants } from "../constants";
 
 import {
     IGame,
     IPlayer,
+    MercureActionNames,
+    MercureDisconnectPlayerActionDto,
     GameRoomDto
 } from '@vankosoft/game-platform';
 
@@ -21,14 +24,18 @@ export class GameService
 {
     url: string;
     hasPlayer$: BehaviorSubject<boolean>;
+    topicUri: string;
     
     constructor(
         @Inject( HttpClient ) private httpClient: HttpClient,
         @Inject( AuthService ) private authService: AuthService,
         @Inject( LocalStorageService ) private localStorageService: LocalStorageService,
+        @Inject( EventSourceService ) private sseService: EventSourceService,
     ) {
         this.url        = `${context.apiURL}`;
         this.hasPlayer$ = new BehaviorSubject<boolean>( false );
+        
+        this.topicUri = `${context.backendURL}/${window.gamePlatformSettings.gameSlug}`;
     }
     
     public hasPlayer(): Observable<boolean>
@@ -107,6 +114,7 @@ export class GameService
                         id: response.data.id,
                         type: response.data.type,
                         name: response.data.name,
+                        photoUrl: response.data.photoUrl,
                         connected: response.data.connected,
                         rooms: [],
                     };
@@ -123,6 +131,15 @@ export class GameService
                 }
             })
         );
+    }
+    
+    disconnectMercureConnection( player: IPlayer ): void
+    {
+        const action: MercureDisconnectPlayerActionDto = {
+            actionName: MercureActionNames.disconnectPlayer,
+            player: player
+        };
+        this.sseService.sendMessage( this.topicUri, JSON.stringify( action ) );
     }
     
     private mapGame( response: any )

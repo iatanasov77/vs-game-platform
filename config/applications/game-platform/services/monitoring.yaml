@@ -1,0 +1,60 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+    
+    vs_application.monitoring.kafka_topic_demo_command:
+        class: App\Command\ApplicationMonitoring\KafkaTopicDemoCommand
+        arguments:
+            - '@vs_application.monitoring.publisher'
+        tags:
+            - 'console.command'
+    
+    vs_application.monitoring.kafka_topic_test_command:
+        class: App\Command\ApplicationMonitoring\KafkaTopicTestCommand
+        arguments:
+            - '@vs_application.monitoring.publisher'
+        tags:
+            - 'console.command'
+    
+    vs_application.monitoring.rabbitmq_queue_hello_command:
+        class: App\Command\ApplicationMonitoring\RabbitMqQueueHelloCommand
+        arguments:
+            - '@vs_application.monitoring.publisher'
+        tags:
+            - 'console.command'
+    
+    vs_application.monitoring.rabbitmq_direct_logs_command:
+        class: App\Command\ApplicationMonitoring\RabbitMqDirectLogsCommand
+        arguments:
+            - '@vs_application.monitoring.publisher'
+            - '@messenger.default_bus'
+        tags:
+            - 'console.command'
+    
+    #####################################################################################
+    # https://symfony.com/doc/current/messenger.html#manually-configuring-handlers
+    #####################################################################################
+    App\Component\ApplicationMonitoring\Handler\RabbitMqQueueHelloHandler:
+        tags: [ { name: messenger.message_handler, bus: rabbitmq_hello.bus } ]
+        arguments:
+            - '@parameter_bag'
+            - '@mailer'
+    
+    App\Component\ApplicationMonitoring\Handler\RabbitMqDirectLogsHandler:
+        tags: [ { name: messenger.message_handler, bus: rabbitmq_hello.bus } ]
+        arguments:
+            - '@parameter_bag'
+            - '@mailer'
+    
+    App\Component\ApplicationMonitoring\Handler\KafkaTopicDemoHandler:
+        tags: [ { name: messenger.message_handler, bus: kafka_topic_demo.bus } ]
+        arguments:
+            - '@parameter_bag'
+            - '@mailer'
+    
+    App\Component\ApplicationMonitoring\Handler\KafkaTopicTestHandler:
+        tags: [ { name: messenger.message_handler, bus: kafka_topic_test.bus } ]
+        arguments:
+            - '@parameter_bag'
+            - '@mailer'

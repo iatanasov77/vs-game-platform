@@ -28,8 +28,8 @@ security:
                 always_use_default_target_path: false
                 default_target_path:  /
             logout:
-                path: app_logout
-                target: app_login
+                path: vs_application_logout
+                target: vs_application_login
                 invalidate_session: true
 
             custom_authenticators:

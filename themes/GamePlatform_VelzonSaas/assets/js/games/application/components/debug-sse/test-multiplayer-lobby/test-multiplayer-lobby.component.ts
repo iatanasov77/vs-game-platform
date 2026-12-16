@@ -64,7 +64,7 @@ export class TestMultiplayerLobby implements OnInit
         };
         
         this.sseService.sendMessage( this.topicUri, JSON.stringify( action ) ).subscribe( ( message ) => {
-            // alert( `Create CardGame Lobby Response: ${JSON.stringify( message )}` );
+            alert( `Create CardGame Lobby Response: ${JSON.stringify( message )}` );
         });
     }
     
@@ -76,7 +76,7 @@ export class TestMultiplayerLobby implements OnInit
         };
         
         this.sseService.sendMessage( this.topicUri, JSON.stringify( action ) ).subscribe( ( message ) => {
-            // alert( `Create CardGame Lobby Response: ${JSON.stringify( message )}` );
+            alert( `Create CardGame Lobby Response: ${JSON.stringify( message )}` );
         });
     }
     

@@ -1,9 +1,12 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
 import { AuthService } from '../application/services/auth.service'
 import { SoundService } from '../application/services/sound.service'
 import { GameService } from '../application/services/game.service'
+import { UserActivityService } from '../application/services/user-activity.service'
 import { GameBaseComponent } from '../application/components/game-base/game-base.component';
 
 import { AppStateService } from '../application/state/app-state.service';
@@ -24,7 +27,7 @@ import templateString from './bridge-belote.component.html'
         cssGameString || 'Game CSS Not Loaded !!!',
     ]
 })
-export class BridgeBeloteComponent extends GameBaseComponent implements OnInit
+export class BridgeBeloteComponent extends GameBaseComponent implements OnInit, OnDestroy
 {
     title   = 'Bridge Belote';
     errors$: Observable<ErrorState>;
@@ -37,11 +40,14 @@ export class BridgeBeloteComponent extends GameBaseComponent implements OnInit
         @Inject( AuthService ) authService: AuthService,
         @Inject( SoundService ) soundService: SoundService,
         @Inject( GameService ) gameService: GameService,
+        @Inject( UserActivityService ) activityService: UserActivityService,
+        @Inject( NgbModal ) ngbModal: NgbModal,
+        @Inject( TranslateService ) translateService: TranslateService,
         
         @Inject( ErrorReportService ) private errorReportService: ErrorReportService,
         @Inject( AppStateService ) private appState: AppStateService
     ) {
-        super( authService, soundService, gameService );
+        super( authService, soundService, gameService, activityService, ngbModal, translateService );
         
         this.errors$    = this.appState.errors.observe();
     }

@@ -50,7 +50,6 @@ import { AnnounceDto } from '@vankosoft/game-platform';
 // Dialogs
 import { DebugGameSoundsComponent } from '../../game-dialogs/debug-game-sounds/debug-game-sounds.component';
 import { RequirementsDialogComponent } from '../../game-dialogs/requirements-dialog/requirements-dialog.component';
-import { GameRoomSelectDialogComponent } from '../../game-dialogs/game-room-select-dialog/game-room-select-dialog.component';
 import { GameRoomCreateDialogComponent } from '../../game-dialogs/game-room-create-dialog/game-room-create-dialog.component';
 import { GameRoomsDialogComponent } from '../../game-dialogs/game-rooms-dialog/game-rooms-dialog.component';
 import { CreateInviteGameDialogComponent } from '../../game-dialogs/create-invite-game-dialog/create-invite-game-dialog.component';
@@ -141,6 +140,8 @@ export class CardGameContainerComponent implements OnInit, AfterViewInit, OnDest
     newRoundVisible = false;
     openAuctionDialogVisible = false;
     
+    currentPlayer: PlayerPosition | undefined;
+    
     gameDto: CardGameDto | undefined;
     playerCardsDto: Array<CardDto[]> | undefined;
     playerBidsDto: BidDto[] | undefined = [];
@@ -148,7 +149,6 @@ export class CardGameContainerComponent implements OnInit, AfterViewInit, OnDest
     deckDto: CardDto[] | undefined = [];
     pileDto: CardDto[] | undefined = [];
     validBids: BidDto[] = [];
-    currentPlayer: PlayerPosition | undefined;
     contract: BidDto | undefined;
     
     gameStarted: boolean = false;
@@ -263,7 +263,7 @@ export class CardGameContainerComponent implements OnInit, AfterViewInit, OnDest
     
     ngOnChanges( changes: SimpleChanges ): void
     {
-        // alert( 'CardGameContainerComponent Changes !!!' );
+        // alert( `CardGameContainerComponent Changes: ${JSON.stringify( changes )}` );
         
         for ( const propName in changes ) {
             const changedProp = changes[propName];
@@ -570,7 +570,7 @@ export class CardGameContainerComponent implements OnInit, AfterViewInit, OnDest
         }
         
         // alert( 'Current Player: ' + dto?.currentPlayer + 'Play State: ' + dto?.playState );
-        this.currentPlayer = dto?.currentPlayer;
+        // this.currentPlayer = dto?.currentPlayer;
     }
     
     oponnentDone(): void
@@ -687,37 +687,31 @@ export class CardGameContainerComponent implements OnInit, AfterViewInit, OnDest
     
     openGameRoomsTable( gameId: string ): void
     {
-        // const modalRef = this.ngbModal.open( GameRoomSelectDialogComponent );
+        let currentPlayer = this.authService.getPlayer();
+        // alert( `Current Player From Auth Service: ${JSON.stringify( currentPlayer )}` );
+        
         const modalRef = this.ngbModal.open( GameRoomsDialogComponent );
+        modalRef.componentInstance.isLoggedIn = this.isLoggedIn;
+        modalRef.componentInstance.currentPlayer = currentPlayer;
         
         modalRef.componentInstance.closeModal.subscribe( () => {
-            // https://stackoverflow.com/questions/19743299/what-is-the-difference-between-dismiss-a-modal-and-close-a-modal-in-angular
             modalRef.dismiss();
         });
-        /*  
-        modalRef.componentInstance.onPlayGame.subscribe( ( gameId: string ) => {
-            modalRef.close();
-            
-            this.playGame( gameId );
-        });
-        */
     }
     
     createGameRoom( gameId: string ): void
     {
+        let currentPlayer = this.authService.getPlayer();
+        // alert( `Current Player From Auth Service: ${JSON.stringify( currentPlayer )}` );
+    
         const modalRef = this.ngbModal.open( GameRoomCreateDialogComponent );
+        modalRef.componentInstance.gameType = 'card_game';
+        modalRef.componentInstance.isLoggedIn = this.isLoggedIn;
+        modalRef.componentInstance.currentPlayer = currentPlayer;
         
         modalRef.componentInstance.closeModal.subscribe( () => {
-            // https://stackoverflow.com/questions/19743299/what-is-the-difference-between-dismiss-a-modal-and-close-a-modal-in-angular
             modalRef.dismiss();
         });
-        /*  
-        modalRef.componentInstance.onPlayGame.subscribe( ( gameId: string ) => {
-            modalRef.close();
-            
-            this.playGame( gameId );
-        });
-        */
     }
     
     initFlags(): void

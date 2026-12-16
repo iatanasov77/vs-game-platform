@@ -35,7 +35,7 @@ services:
             - '@doctrine'
             - '@vsapp.repository.mercure_connections'
             - '@vsapp.factory.mercure_connections'
-            - '@mercure.hub.default'
+            - '@app_mercure_publisher'
             
     App\EventListener\ActivityListener:
         tags:

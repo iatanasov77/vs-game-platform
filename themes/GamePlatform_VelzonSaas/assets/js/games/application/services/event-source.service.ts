@@ -198,7 +198,7 @@ export class EventSourceService
         switch ( action.actionName ) {
             case MercureActionNames.gameLobbyCreated: {
                 const dto = JSON.parse( message.data ) as GameLobbyCreatedActionDto;
-                // alert( `NgxSseClient GameRoomDto: ${dto.room}` );
+                // alert( `NgxSseClient Game Lobby Created: ${dto.room}` );
                 
                 // Can Use: https://ngrx.io/guide/data
                 const gameRooms = this.appState.gameRooms.getValue();
@@ -208,23 +208,25 @@ export class EventSourceService
             }
             case MercureActionNames.joinGameLobby: {
                 const dto = JSON.parse( message.data ) as JoinGameLobbyActionDto;
-                // alert( `NgxSseClient GameRoomDto: ${dto.room}` );
+                // alert( `NgxSseClient Game Lobby Joined: ${dto.room}` );
                 
-                let gameRooms = this.appState.gameRooms.getValue();
-                gameRooms.map( ( room ) => room.id == dto.room.id ? dto.room : room );
-                
-                this.appState.gameRooms.setValue( gameRooms );
+                const gameRooms = this.appState.gameRooms.getValue();
+                const updatedRooms = gameRooms
+                    .filter( ( room ) => room.id !== dto.room.id )
+                    .concat( dto.room );
+                this.appState.gameRooms.setValue( updatedRooms );
                 
                 break;
             }
             case MercureActionNames.leaveGameLobby: {
                 const dto = JSON.parse( message.data ) as LeaveGameLobbyActionDto;
-                // alert( `NgxSseClient GameRoomDto: ${dto.room}` );
+                // alert( `NgxSseClient Game Lobby Leaved: ${dto.room}` );
                 
-                let gameRooms = this.appState.gameRooms.getValue();
-                gameRooms.map( ( room ) => room.id == dto.room.id ? dto.room : room );
-                
-                this.appState.gameRooms.setValue( gameRooms );
+                const gameRooms = this.appState.gameRooms.getValue();
+                const updatedRooms = gameRooms
+                    .filter( ( room ) => room.id !== dto.room.id )
+                    .concat( dto.room );
+                this.appState.gameRooms.setValue( updatedRooms );
                 
                 break;
             }

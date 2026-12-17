@@ -78,7 +78,8 @@ export abstract class AbstractGameService
     
     connect( gameId: string, playAi: boolean, forGold: boolean ): void
     {
-        //alert( 'Called Websocket Connect !!!' );
+        // alert( 'Called Websocket Connect !!!' );
+        
         if ( this.socket ) {
             this.socket.close();
         }

@@ -1,9 +1,8 @@
 <?php namespace App\Component\ServerSentEvent\Handler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Symfony\Component\Mercure\HubInterface;
-use Symfony\Component\Mercure\Update;
 
+use App\Component\ServerSentEvent\MercurePublisher;
 use App\Component\Logger\MercureLogger;
 use App\Component\ServerSentEvent\Message\AddAiPlayerMessage;
 
@@ -13,15 +12,15 @@ class AddAiPlayerHandler
     /** @var MercureLogger */
     private $logger;
     
-    /** @var HubInterface */
-    private $hub;
+    /** @var MercurePublisher */
+    private $mercurePublisher;
     
     public function __construct(
         MercureLogger $logger,
-        HubInterface $hub
+        HubInterface $mercurePublisher
     ) {
-        $this->logger   = $logger;
-        $this->hub      = $hub;
+        $this->logger           = $logger;
+        $this->mercurePublisher = $mercurePublisher;
     }
     
     public function __invoke( AddAiPlayerMessage $message )
@@ -42,12 +41,7 @@ class AddAiPlayerHandler
         // $lobby['players'][] = $aiPlayer;
         // $this->redis->set($lobbyId, $lobby);
         
-        // 3. Broadcast update to all connected frontend clients via Mercure
-        $update = new Update(
-            "https://yourdomain.com{$lobbyId}",
-            \json_encode( ['event' => 'player_joined', 'player' => $aiPlayer] )
-        );
-        
-        $this->hub->publish( $update );
+        $publishData = ['event' => 'player_joined', 'player' => $aiPlayer];
+        $this->mercurePublisher->publishData( "https://yourdomain.com{$lobbyId}", $publishData );
     }
 }

@@ -699,6 +699,8 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
 
     async playAi()
     {
+        // alert( 'Backgammon Play AI Clicked' );
+        
         this.playAiQuestion = false;
         this.inviteFriendVisible = false;
         this.wsService.exitGame();

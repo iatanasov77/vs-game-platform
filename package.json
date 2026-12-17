@@ -3,13 +3,15 @@
     "private": true,
     "scripts": {
         "dev-server": "encore dev-server",
+        "watch": "./node_modules/@symfony/webpack-encore/bin/encore.js dev --watch",
         
         "predev": "monitoring.sh stop",
         "dev": "./node_modules/@symfony/webpack-encore/bin/encore.js dev",
         "postdev": "monitoring.sh start",
         
-        "watch": "./node_modules/@symfony/webpack-encore/bin/encore.js dev --watch",
-        "build": "./node_modules/@symfony/webpack-encore/bin/encore.js production --progress"
+        "prebuild": "monitoring.sh stop",
+        "build": "./node_modules/@symfony/webpack-encore/bin/encore.js production --progress",
+        "postbuild": "monitoring.sh start"
     },
     "dependencies": {
         "@analytics/google-analytics": "^1.0.5",

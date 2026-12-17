@@ -57,4 +57,4 @@ services:
     App\Component\ServerSentEvent\Handler\AddAiPlayerHandler:
         arguments:
             - '@app_mercure_logger'
-            - '@mercure.hub.default'
+            - '@app_mercure_publisher'

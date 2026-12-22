@@ -10,7 +10,8 @@ import {
     MercureActionDto,
     GameLobbyCreatedActionDto,
     JoinGameLobbyActionDto,
-    LeaveGameLobbyActionDto
+    LeaveGameLobbyActionDto,
+    LastActivityDto
 } from '@vankosoft/game-platform';
 
 import { AppConstants } from "../constants";
@@ -120,6 +121,19 @@ export class EventSourceService
             this.mercureSubscriptions = this.loadMercureSubscriptionsFromBackend();
             this.mercureSubscriptions$.next( this.mercureSubscriptions );
         }
+    }
+    
+    setLastActivity( lastActivityDto: LastActivityDto, idToken: string ): void
+    {
+        const headers   = ( new HttpHeaders() ).set( "Authorization", "Bearer " + idToken );
+        var url         = `${this.url}/account/signin`;
+        
+        // Gets or creates the user in backgammon database.
+        this.httpClient.post<LastActivityDto>( url, lastActivityDto, {headers} ).pipe(
+            map( ( data: any ) => { return data; } )
+        ).subscribe( ( lastActivityDto: LastActivityDto ) => {
+            
+        });
     }
     
     private loadMercureSubscriptionsFromBackend(): Observable<any>

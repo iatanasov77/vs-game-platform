@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
-import { HttpClient, HttpHeaders } from '@angular/common/http'
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 const { context } = require( '../context' );
 
 import { BehaviorSubject, Observable, tap, map, take, finalize } from 'rxjs';

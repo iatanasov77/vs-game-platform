@@ -6,7 +6,8 @@ import { Subscription } from 'rxjs';
 import {
     IAuth,
     IPlayer,
-    MercureDisconnectPlayerActionDto
+    MercureDisconnectPlayerActionDto,
+    LastActivityDto
 } from '@vankosoft/game-platform';
 
 import { AuthService } from '../../services/auth.service'
@@ -139,11 +140,20 @@ export class GameBaseComponent implements OnInit, OnDestroy
             modalRef.componentInstance.disconnectPlayer.subscribe( () => {
                 alert( `Disconnect Current Player: ${JSON.stringify( this.currentPlayer )}` );
                 
+                this.activityService.updateUserActivity().subscribe( response => {
+                    alert( `updateUserActivity Response: ${response}` );
+                });
+                
                 if ( this.currentPlayer ) {
                     this.gameService.disconnectMercureConnection( this.currentPlayer );
                     this.activityService.stopMonitoring();
                 }
             });
         }, this.userInactivityTimeout );
+        
+        this.activityService.getActivityEvents().subscribe( x => {
+            // console.log( x );
+            this.activityService.userActivity();
+        });
     }
 }

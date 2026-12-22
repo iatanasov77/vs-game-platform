@@ -139,3 +139,10 @@ services:
         arguments:
             - '@serializer'
             - '@app_mercure_manager'
+    
+    App\Controller\Api\UpdateUserActivityController:
+        tags: ['controller.service_arguments']
+        autowire: true
+        arguments:
+            - '@doctrine'
+            - '@vsapp.repository.mercure_connections'

@@ -3,7 +3,7 @@
     
     <caption class="font-weight-bold">{{ 'game_board.players.title' | translate }}</caption>
     <table class="table caption-top">
-        <tbody *ngIf="! ( isFetchingPlayers$ | async )">
+        <tbody>
             <ng-container *ngFor="let player of players">
                 <tr *ngIf="player.type == 'user'">
                     <td class="text-start p-1">

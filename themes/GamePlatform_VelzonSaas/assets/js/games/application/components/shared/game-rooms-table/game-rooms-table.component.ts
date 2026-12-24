@@ -49,7 +49,6 @@ export class GameRoomsTableComponent implements OnInit
     
     sseClient$: Observable<Event>;
     topicUri: string;
-    sseResponseType: string = 'event';
     
     constructor(
         @Inject( TranslateService ) private translateService: TranslateService,
@@ -58,7 +57,7 @@ export class GameRoomsTableComponent implements OnInit
         @Inject( EventSourceService ) private sseService: EventSourceService,
     ) {
         this.topicUri = `${context.backendURL}/${window.gamePlatformSettings.gameSlug}`;
-        this.sseClient$ = this.sseService.createNgxSseClientStream( this.topicUri, this.sseResponseType );
+        this.sseClient$ = this.sseService.createNgxSseClientStream( this.topicUri );
         
         this.rooms$ = this.appStateService.gameRooms.observe();
         this.roomSubs = this.appStateService.gameRooms.observe().subscribe( this.roomChanged.bind( this ) );

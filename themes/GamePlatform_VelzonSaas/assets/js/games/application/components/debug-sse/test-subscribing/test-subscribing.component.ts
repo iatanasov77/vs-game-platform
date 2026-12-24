@@ -33,7 +33,6 @@ export class TestSubscribingComponent implements OnInit
     
     sseClient$: Observable<Event>;
     topicUri: string;
-    sseResponseType: string = 'event';
     
     constructor(
         @Inject( AuthService ) private authService: AuthService,
@@ -41,7 +40,7 @@ export class TestSubscribingComponent implements OnInit
         @Inject( FrontendPublisherService ) private frontendPublisher: FrontendPublisherService,
     ) { 
         this.topicUri = `${context.backendURL}/test-subscribing/subscribe`;
-        this.sseClient$ = this.sseService.createNgxSseClientStream( this.topicUri, this.sseResponseType );
+        this.sseClient$ = this.sseService.createNgxSseClientStream( this.topicUri );
     }
     
     ngOnInit(): void

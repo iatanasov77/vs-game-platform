@@ -6,7 +6,6 @@ import { Subscription } from 'rxjs';
 import {
     IAuth,
     IPlayer,
-    MercureDisconnectPlayerActionDto,
     LastActivityDto
 } from '@vankosoft/game-platform';
 
@@ -145,7 +144,7 @@ export class GameBaseComponent implements OnInit, OnDestroy
                 });
                 
                 if ( this.currentPlayer ) {
-                    this.gameService.disconnectMercureConnection( this.currentPlayer );
+                    // this.gameService.disconnectMercureConnection( this.currentPlayer );
                     this.activityService.stopMonitoring();
                 }
             });

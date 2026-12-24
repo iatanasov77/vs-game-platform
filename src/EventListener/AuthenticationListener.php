@@ -8,6 +8,9 @@ use Doctrine\Persistence\ManagerRegistry;
 use Sylius\Component\Resource\Factory\FactoryInterface;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 use App\Component\ServerSentEvent\MercurePublisher;
+
+use App\Component\Dto\Actions\MercureConnectionActionDto;
+use App\Component\Dto\GamePlayerDto;
 use App\Entity\MercureConnection;
 
 final class AuthenticationListener implements EventSubscriberInterface
@@ -24,16 +27,21 @@ final class AuthenticationListener implements EventSubscriberInterface
     /** @var MercurePublisher */
     private $mercurePublisher;
     
+    /** @var string */
+    private $apiUrl;
+    
     public function __construct(
         ManagerRegistry $doctrine,
         RepositoryInterface $mercureConnectionsRepository,
         FactoryInterface $mercureConnectionsFactory,
         MercurePublisher $mercurePublisher,
+        string $apiUrl
     ) {
         $this->doctrine                     = $doctrine;
         $this->mercureConnectionsRepository = $mercureConnectionsRepository;
         $this->mercureConnectionsFactory    = $mercureConnectionsFactory;
         $this->mercurePublisher             = $mercurePublisher;
+        $this->apiUrl                       = $apiUrl;
     }
     
     public function onAuthenticationSuccess( AuthenticationSuccessEvent $event ): void
@@ -86,12 +94,20 @@ final class AuthenticationListener implements EventSubscriberInterface
     
     private function publishConnection( MercureConnection $connection, string $action ): void
     {
-        $publishData    = [
-            'type'      => 'activeConnectionUpdate',
-            'action'    => $action,
-            'target'    => $connection->getUser()->getUsername(),
-        ];
+        // $topic = '/game-play';
+        $topic = "{$this->apiUrl}/players";
         
-        $this->mercurePublisher->publishData( '/game-play', $publishData );
+        $player             = new GamePlayerDto();
+        $player->id         = $connection->getUser()->getPlayer()->getId();
+        $player->type       = 'user';
+        $player->name       = $connection->getUser()->getInfo()->getFullName();
+        $player->email      = $connection->getUser()->getEmail();
+        $player->photoUrl   = ''; // $photoUrl,
+        $player->connected  = $action == 'login';
+        
+        $action         = new MercureConnectionActionDto();
+        $action->player = $player;
+        
+        $this->mercurePublisher->publishData( $topic, $action );
     }
 }

@@ -36,6 +36,7 @@ services:
             - '@vsapp.repository.mercure_connections'
             - '@vsapp.factory.mercure_connections'
             - '@app_mercure_publisher'
+            - '%env(resolve:DEV_API_URL)%'
             
     App\EventListener\ActivityListener:
         tags:

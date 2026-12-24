@@ -12,8 +12,10 @@ import { AppConstants } from "../constants";
 import {
     IGame,
     IPlayer,
+    UserDto,
     MercureActionNames,
-    MercureDisconnectPlayerActionDto,
+    MercureConnectionActionDto,
+    GamePlayerDto,
     GameRoomDto
 } from '@vankosoft/game-platform';
 
@@ -94,11 +96,11 @@ export class GameService
         return this.httpClient.delete<GameRoomDto[]>( url );
     }
     
-    loadPlayers(): Observable<IPlayer[]>
+    loadPlayers(): Observable<GamePlayerDto[]>
     {
         var url = `${this.url}/players`;
         
-        return this.httpClient.get<IPlayer[]>( url );
+        return this.httpClient.get<GamePlayerDto[]>( url );
     }
     
     loadPlayerByUser( userId: number ): Observable<IPlayer>
@@ -133,10 +135,10 @@ export class GameService
         );
     }
     
-    disconnectMercureConnection( player: IPlayer ): void
+    disconnectMercureConnection( player: GamePlayerDto ): void
     {
-        const action: MercureDisconnectPlayerActionDto = {
-            actionName: MercureActionNames.disconnectPlayer,
+        const action: MercureConnectionActionDto = {
+            actionName: MercureActionNames.mercureConnection,
             player: player
         };
         this.sseService.sendMessage( this.topicUri, JSON.stringify( action ) );

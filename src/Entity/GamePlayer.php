@@ -273,6 +273,15 @@ class GamePlayer implements ResourceInterface
         return $this->user->getInfo() ? $this->user->getInfo()->getFullName() : $this->user->getUsername();
     }
     
+    public function getEmail(): ?string
+    {
+        if ( ! $this->user ) {
+            return 'not-defined@example.com';
+        }
+        
+        return $this->user->getEmail();
+    }
+    
     public function getAvatarPath(): ?string
     {
         if ( $this->user && $this->user->getInfo()->getAvatar() ) {

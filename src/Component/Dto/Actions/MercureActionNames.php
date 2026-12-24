@@ -9,5 +9,5 @@ enum MercureActionNames: int
     case joinGameLobby      = 3;
     case leaveGameLobby     = 4;
     
-    case disconnectPlayer   = 5;
+    case mercureConnection   = 5;
 }

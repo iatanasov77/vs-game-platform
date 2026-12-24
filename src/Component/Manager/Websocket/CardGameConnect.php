@@ -45,7 +45,7 @@ trait CardGameConnect
         GameCookieDto $cookie,
         $dbUser
     ): ?string {
-        $position = $cookie->position;
+        $position = $cookie->myPosition;
         if ( $manager && self::MyPosition( $manager, $dbUser, $position ) ) {
             
             $this->logger->log( "Restoring game {$cookie->id} for {$position->value}", 'GameService' );

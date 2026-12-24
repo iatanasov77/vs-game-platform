@@ -123,7 +123,8 @@ final class GameFactory
         
         $game->SetStartPosition();
         
-        BackgammonNormalGame::CalcPointsLeft( $game );
+        // BackgammonNormalGame::CalcPointsLeft( $game );
+        $game->CalcPointsLeft();
         
         return $game;
     }
@@ -168,7 +169,8 @@ final class GameFactory
         
         $game->SetStartPosition();
         
-        BackgammonGulBaraGame::CalcPointsLeft( $game );
+        // BackgammonGulBaraGame::CalcPointsLeft( $game );
+        $game->CalcPointsLeft();
         
         return $game;
     }
@@ -213,7 +215,8 @@ final class GameFactory
         
         $game->SetStartPosition();
         
-        BackgammonTapaGame::CalcPointsLeft( $game );
+        // BackgammonTapaGame::CalcPointsLeft( $game );
+        $game->CalcPointsLeft();
         
         return $game;
     }
@@ -254,8 +257,6 @@ final class GameFactory
         $game->MovesHistory = new ArrayCollection();
         
         $game->SetStartPosition();
-        
-        //BackgammonNormalGame::CalcPointsLeft( $game );
         
         return $game;
     }

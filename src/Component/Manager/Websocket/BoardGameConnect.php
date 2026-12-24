@@ -43,7 +43,7 @@ trait BoardGameConnect
         GameCookieDto $cookie,
         $dbUser
     ): ?string {
-        $color = $cookie->color;
+        $color = $cookie->myColor;
         if ( $manager && Player::MyColor( $manager, $dbUser, $color ) ) {
             $manager->Engine = AiEngineFactory::CreateAiEngine(
                 $manager->GameCode,

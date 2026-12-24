@@ -281,7 +281,7 @@ abstract class BoardGameManager extends AbstractGameManager
         $player->Id = $dbUser != null ? $dbUser->getId() : 0;
         $player->Guid = $dbUser != null ? $dbUser->getGuid() : Guid::Empty();
         $player->Name = $dbUser != null ? $dbUser->getName() : "Guest";
-        $player->Photo = $dbUser != null && $dbUser->getShowPhoto() ? $this->getPlayerPhotoUrl( $dbUser ) : "";
+        $player->Photo = $dbUser != null ? $this->getPlayerPhotoUrl( $dbUser ) : "";
         $player->Elo = $dbUser != null ? $dbUser->getElo() : 0;
         
         if ( $this->Game->IsGoldGame ) {

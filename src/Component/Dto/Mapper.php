@@ -237,6 +237,7 @@ final class Mapper
             $playerDto->name = $player->Name;
             
             $playerDto->playerColor = $player->PlayerColor;
+            $playerDto->pointsLeft = $player->PointsLeft;
             
             $playerDto->elo = $player->Elo;
             $playerDto->gold = $player->Gold;

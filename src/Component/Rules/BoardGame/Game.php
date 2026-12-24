@@ -77,6 +77,9 @@ abstract class Game implements GameInterface
     
     public static function CalcPointsLeft( Game &$game ): void
     {
+        $black = 0;
+        $white = 0;
+        
         foreach ( $game->Points as $point ) {
             $blackCheckers  = $point->Checkers->filter(
                 function( $entry ) {
@@ -84,7 +87,7 @@ abstract class Game implements GameInterface
                 }
             );
             foreach ( $blackCheckers as $ckr ) {
-                $game->Players[PlayerColor::Black->value]->PointsLeft += 25 - $point->BlackNumber;
+                $black += 25 - $point->BlackNumber;
             }
             
             $whiteCheckers  = $point->Checkers->filter(
@@ -93,9 +96,13 @@ abstract class Game implements GameInterface
                 }
             );
             foreach ( $whiteCheckers as $ckr ) {
-                $game->Players[PlayerColor::White->value]->PointsLeft += 25 - $point->WhiteNumber;
+                $white += 25 - $point->WhiteNumber;
             }
         }
+        
+        $this->logger->log( "Black Left Points: {$black}", 'GameManager' );
+        $game->Players[PlayerColor::Black->value]->PointsLeft = $black;
+        $game->Players[PlayerColor::White->value]->PointsLeft = $white;
     }
     
     abstract public function SetStartPosition(): void;

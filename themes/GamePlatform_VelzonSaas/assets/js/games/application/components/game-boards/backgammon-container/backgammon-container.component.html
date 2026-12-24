@@ -43,7 +43,7 @@
         </div>
         
         <app-board-player
-            [playerDto]="gameDto.blackPlayer"
+            [playerDto]="gameDto.players[PlayerColor.black]"
             [doubling]="getDoubling(PlayerColor.black) | async"
         >
         </app-board-player>

@@ -110,7 +110,7 @@ export class UserActivityService
     
     private mapUpdateUserActivityData( response: any )
     {
-        alert( `Map UpdateUserActivityData: ${JSON.stringify( response )}` );
+        // alert( `Map UpdateUserActivityData: ${JSON.stringify( response )}` );
         if ( response.status == AppConstants.RESPONSE_STATUS_OK ) {
             
         }

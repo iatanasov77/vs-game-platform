@@ -31,15 +31,15 @@ declare global {
 })
 export class GameBaseComponent implements OnInit, OnDestroy
 {
+    developementClass: string   = '';
+    
     authSubs: Subscription | undefined;
+    currentPlayer: IPlayer | undefined;
+    userInactivityTimeout: number;
     
     isLoggedIn: boolean         = false;
     introPlaying: boolean       = false;
     hasPlayer: boolean          = false;
-    developementClass: string   = '';
-    currentPlayer: IPlayer | undefined;
-    
-    userInactivityTimeout: number; 
     
     constructor(
         protected authService: AuthService,
@@ -58,6 +58,7 @@ export class GameBaseComponent implements OnInit, OnDestroy
         if ( ! this.authService.getAuth() && window.gamePlatformSettings.apiVerifySiganature.length ) {
             this.authSubs = this.authService.loginBySignature( window.gamePlatformSettings.apiVerifySiganature  ).subscribe( ( auth ) => {
                 // alert( `Login By Signature Response: ${JSON.stringify( auth )}` );
+                this.authService.createAuth( auth );
             });
         }
     }

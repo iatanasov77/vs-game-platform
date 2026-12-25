@@ -49,6 +49,7 @@ import { GameCookieDto } from '@vankosoft/game-platform';
 import { CookieService } from 'ngx-cookie-service';
 
 // BoardGame Interfaces
+import { IAuth } from '@vankosoft/game-platform';
 import { UserDto } from '@vankosoft/game-platform';
 import { GameState } from '@vankosoft/game-platform';
 import { BoardGameDto } from '@vankosoft/game-platform';
@@ -207,6 +208,8 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         
         // if game page is refreshed, restore user from login cookie
         if ( ! this.appStateService.user.getValue() ) {
+            // this.lobbyButtonsVisible = false;
+            this.lobbyButtonsVisibleChanged.emit( false );
             this.authService.repair();
         }
         
@@ -271,6 +274,8 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         this.rolledSubs.unsubscribe();
         this.oponnetDoneSubs.unsubscribe();
         clearTimeout( this.startedHandle );
+        
+        this.appStateService.user.clearValue();
         this.appStateService.boardGame.clearValue();
         this.appStateService.myColor.clearValue();
         this.appStateService.dices.clearValue();
@@ -472,6 +477,9 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
 
     diceChanged( dto: DiceDto[] ): void
     {
+        // alert( 'diceChanged' );
+        console.log( 'Backgammon Container diceChanged ' + new Date().toLocaleTimeString() );
+        
         this.dicesDto = dto;
         this.setRollButtonVisible();
         this.setSendVisible();
@@ -479,7 +487,7 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         this.fireResize();
         
         const game = this.appStateService.boardGame.getValue();
-        //this.exitVisible = game?.playState !== GameState.playing && game?.playState !== GameState.requestedDoubling;
+        this.exitVisible = game?.playState !== GameState.playing && game?.playState !== GameState.requestedDoubling;
     }
     
     moveAnimFinished(): void
@@ -816,6 +824,19 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
     
     playGame( gameId: string ): void
     {
+        const auth = this.authService.getAuth();
+        if ( ! auth ) {
+            return;
+        }
+        
+        // Add Backgamon User in Local Storage
+        this.authService.signIn( this.authService.createUserDto( auth ), auth.apiToken );
+        
+                
+        
+        
+        
+        
         const game      = this.appStateService.boardGame.getValue();
         const myColor   = this.appStateService.myColor.getValue();
         //console.log( 'GameDto Object: ', game );

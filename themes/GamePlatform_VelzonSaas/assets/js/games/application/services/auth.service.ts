@@ -85,7 +85,7 @@ export class AuthService
                     this.createAuth( auth );
                     
                     // Add Backgamon User in Local Storage
-                    this.signIn( this.createUserDto( auth ), auth.apiToken );
+                    // this.signIn( this.createUserDto( auth ), auth.apiToken );
                 }
             })
         );
@@ -137,30 +137,8 @@ export class AuthService
     {
         var url = `${this.url}/login-by-signature/${apiVerifySiganature}`;
         
-        return this.httpClient.get<ISignedUrlResponse>( url ).pipe(
-            tap( ( response: any ) => {
-                if ( response.status == AppConstants.RESPONSE_STATUS_OK && response.data ) {
-                    let auth: IAuth = {
-                        id: response.data.user.id,
-                        
-                        email: response.data.user.email,
-                        username: response.data.user.username,
-                        
-                        fullName: response.data.user.firstName + ' ' + response.data.user.lastName,
-                        
-                        apiToken: response.data.tokenString,
-                        tokenCreated: response.data.token.iat,
-                        tokenExpired: response.data.token.exp,
-                        
-                        apiRefreshToken: response.data.refreshToken,
-                    };
-                    
-                    this.createAuth( auth );
-                    
-                    // Add Backgamon User in Local Storage
-                    this.signIn( this.createUserDto( auth ), auth.apiToken );
-                }
-            })
+        return this.httpClient.get( url ).pipe(
+            map( ( response: any ) => this.mapUserAuth( response ) )
         );
     }
     
@@ -256,21 +234,53 @@ export class AuthService
         
         this.appState.user.clearValue();
         this.localStorageService.removeItem( Keys.loginKey );
+        this.trans.use( 'en' );
     }
     
     // If the user account is stored in local storage, it will be restored without contacting social provider
     repair(): void
     {
         const user = this.localStorageService.getItem( Keys.loginKey ) as UserDto;
-        this.appState.user.setValue( user );
-        this.trans.use( user?.preferredLanguage ?? 'en' );
-        if ( user ) {
-            this.appState.changeTheme( user.theme );
-            // this.synchUser();
+        if ( ! user ) {
+            alert( 'User not Exists to Repair Auth.' );
+            return;
         }
         
-        //alert( 'Auth Repair' );
-        //console.log( 'User', user );
+        this.appState.user.setValue( user );
+        this.trans.use( user?.preferredLanguage ?? 'en' );
+        
+        this.appState.changeTheme( user.theme );
+        this.synchUser();
+    }
+    
+    synchUser(): void
+    {
+        // const user = this.appState.user.getValue();
+        this.appState.showBusyNoOverlay();
+        
+        const auth  = this.getAuth();
+        if ( ! auth ) {
+            alert( 'Auth not Exists to Sync User.' );
+            return;
+        }
+        var userDto = this.createUserDto( auth );
+        
+        const url   = `${this.url}/account/signin`;
+        const headers = ( new HttpHeaders() ).set( "Authorization", "Bearer " + auth.apiToken );
+        
+        // Gets or creates the user in backgammon database.
+        this.httpClient.post<UserDto>( url, userDto, {headers} ).pipe(
+            map( ( response ) => {
+                const userDto = response as UserDto;
+                this.trans.use( userDto.preferredLanguage ?? 'en' );
+                this.localStorageService.setItem( Keys.loginKey, userDto );
+                this.appState.user.setValue( userDto );
+                if ( userDto ) this.appState.changeTheme( userDto.theme );
+                this.appState.hideBusy();
+            }),
+            take( 1 )
+        )
+        .subscribe();
     }
     
     toggleIntro(): void
@@ -294,6 +304,31 @@ export class AuthService
             }),
             take( 1 )
         ).subscribe();
+    }
+    
+    private mapUserAuth( response: any ): any
+    {
+        //console.log( 'GamePlay Response: ', response );
+        if ( response.status == AppConstants.RESPONSE_STATUS_OK && response.data ) {
+            let auth: IAuth = {
+                id: response.data.user.id,
+                
+                email: response.data.user.email,
+                username: response.data.user.username,
+                
+                fullName: response.data.user.firstName + ' ' + response.data.user.lastName,
+                
+                apiToken: response.data.tokenString,
+                tokenCreated: response.data.token.iat,
+                tokenExpired: response.data.token.exp,
+                
+                apiRefreshToken: response.data.refreshToken,
+            };
+            
+            return auth;
+        }
+        
+        return response.message;
     }
     
     private mapMercureJwt( response: any ): any

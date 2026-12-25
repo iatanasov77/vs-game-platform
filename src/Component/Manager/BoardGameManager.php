@@ -22,6 +22,7 @@ use App\Component\Utils\Guid;
 
 use App\Entity\GamePlayer;
 use App\Entity\TempPlayer;
+use App\Component\Rules\BoardGame\BackgammonGame;
 use App\Component\Rules\BoardGame\Player;
 
 abstract class BoardGameManager extends AbstractGameManager
@@ -35,12 +36,14 @@ abstract class BoardGameManager extends AbstractGameManager
         $restoreAction->game = $gameDto;
         $restoreAction->myColor = $myColor;
         
-        // @TODO May be i can check if the game have Dices.
-        $restoreAction->dices = $this->Game->Roll->map(
-            function( $entry ) {
-                return Mapper::DiceToDto( $entry );
-            }
-        )->toArray();
+        if ( $this->Game instanceof BackgammonGame ) {
+            $restoreAction->dices = $this->Game->Roll->map(
+                function( $entry ) {
+                    return Mapper::DiceToDto( $entry );
+                }
+            )->toArray();
+            $this->logger->log( 'Restore Action Dices: ' . \print_r( $restoreAction->dices, true ), 'GameManager' );
+        }
         
         if ( $myColor == PlayerColor::Black ) {
             $this->Clients->set( PlayerColor::Black->value, $socket );

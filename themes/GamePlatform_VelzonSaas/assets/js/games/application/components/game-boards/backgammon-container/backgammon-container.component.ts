@@ -65,6 +65,7 @@ declare var $: any;
 declare global {
     interface Window {
         gamePlatformSettings: any;
+        NavigationType: any;
     }
 }
 
@@ -208,8 +209,10 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         
         // if game page is refreshed, restore user from login cookie
         if ( ! this.appStateService.user.getValue() ) {
-            // this.lobbyButtonsVisible = false;
-            this.lobbyButtonsVisibleChanged.emit( false );
+            this.lobbyButtonsVisible = false;
+            // this.lobbyButtonsVisibleChanged.emit( false );
+            this.dicesVisible = true;
+            
             this.authService.repair();
         }
         
@@ -221,6 +224,7 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
                 this.tutorialService.start();
             }, 1 );
         } else if ( ! this.editing && this.gameId.length ) {
+            alert( `Game ID on Refresh Page.` );
             //this.wsService.connect( this.gameId, this.playAiFlag, this.forGoldFlag );
             this.playGame( this.gameId );
         }
@@ -275,7 +279,7 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         this.oponnetDoneSubs.unsubscribe();
         clearTimeout( this.startedHandle );
         
-        this.appStateService.user.clearValue();
+        // this.appStateService.user.clearValue();
         this.appStateService.boardGame.clearValue();
         this.appStateService.myColor.clearValue();
         this.appStateService.dices.clearValue();
@@ -477,8 +481,10 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
 
     diceChanged( dto: DiceDto[] ): void
     {
-        // alert( 'diceChanged' );
-        console.log( 'Backgammon Container diceChanged ' + new Date().toLocaleTimeString() );
+        if ( window.NavigationType.isPageReload() ) {
+            // alert( `Backgammon Container diceChanged: ${JSON.stringify( dto )}` );
+            // console.log( `Backgammon Container diceChanged: ${JSON.stringify( dto )}` );
+        }
         
         this.dicesDto = dto;
         this.setRollButtonVisible();
@@ -832,11 +838,6 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         // Add Backgamon User in Local Storage
         this.authService.signIn( this.authService.createUserDto( auth ), auth.apiToken );
         
-                
-        
-        
-        
-        
         const game      = this.appStateService.boardGame.getValue();
         const myColor   = this.appStateService.myColor.getValue();
         //console.log( 'GameDto Object: ', game );
@@ -901,6 +902,7 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
     {
         if ( this.queryParamsService.gameId.getValue() ) {
             this.gameId = this.queryParamsService.gameId.getValue();
+            // alert( `Game ID: ${this.gameId}` );
         }
         
         this.playAiFlag = this.queryParamsService.playAi.getValue() === true;
@@ -908,6 +910,10 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         this.lokalStake = 0;
         this.tutorial = this.queryParamsService.tutorial.getValue() === true;
         this.editing = this.queryParamsService.editing.getValue() === true;
+        
+        if ( window.NavigationType.isPageReload() ) {
+            // alert( `PlayAiFlag: ${this.playAiFlag}` );
+        }
     }
     
     selectGameRoomSuccess(): void

@@ -242,7 +242,7 @@ export class AuthService
     {
         const user = this.localStorageService.getItem( Keys.loginKey ) as UserDto;
         if ( ! user ) {
-            alert( 'User not Exists to Repair Auth.' );
+            // alert( 'User not Exists to Repair Auth.' );
             return;
         }
         
@@ -277,6 +277,8 @@ export class AuthService
                 this.appState.user.setValue( userDto );
                 if ( userDto ) this.appState.changeTheme( userDto.theme );
                 this.appState.hideBusy();
+                
+                // alert( 'User Synced !!!' );
             }),
             take( 1 )
         )

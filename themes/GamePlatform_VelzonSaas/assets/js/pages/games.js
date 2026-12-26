@@ -1,6 +1,6 @@
 $( function()
 {
-	$( '.btnGame' ).on( 'click', function( e )
+    $( '.btnGame' ).on( 'click', function( e )
 	{
 	   e.preventDefault();
 	   e.stopPropagation();

@@ -1,4 +1,4 @@
-import { Injector } from '@angular/core';
+import { Injector, Injectable, OnDestroy } from '@angular/core';
 
 // Services
 import { CookieService } from 'ngx-cookie-service';
@@ -38,7 +38,8 @@ declare global {
     }
 }
 
-export abstract class AbstractGameService
+@Injectable()
+export abstract class AbstractGameService implements OnDestroy
 {
     protected cookieService: CookieService;
     protected statusMessageService: StatusMessageService;
@@ -75,6 +76,13 @@ export abstract class AbstractGameService
     
     abstract initState(): void;
     abstract onMessage( message: MessageEvent<string> ): void;
+    
+    ngOnDestroy(): void
+    {
+        this.socket?.close();
+        clearTimeout( this.timerId );
+        this.timerStarted = false;
+    }
     
     connect( gameId: string, playAi: boolean, forGold: boolean ): void
     {
@@ -146,7 +154,7 @@ export abstract class AbstractGameService
         
         const cnn = this.appState.myConnection.getValue();
         this.appState.myConnection.setValue( { ...cnn, connected: false } );
-        this.statusMessageService.setMyConnectionLost( '' );
+        // this.statusMessageService.setMyConnectionLost( '' );
     }
     
     onClose( event: CloseEvent ): void
@@ -157,7 +165,7 @@ export abstract class AbstractGameService
         // Set Status Message
         const cnn = this.appState.myConnection.getValue();
         this.appState.myConnection.setValue( { ...cnn, connected: false } );
-        //this.statusMessageService.setMyConnectionLost( event.reason );
+        // this.statusMessageService.setMyConnectionLost( event.reason );
     }
     
     startTimer(): void

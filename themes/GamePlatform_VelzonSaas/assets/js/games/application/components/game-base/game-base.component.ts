@@ -31,6 +31,7 @@ declare global {
 })
 export class GameBaseComponent implements OnInit, OnDestroy
 {
+    devMode: boolean = false;
     developementClass: string   = '';
     
     authSubs: Subscription | undefined;
@@ -52,7 +53,8 @@ export class GameBaseComponent implements OnInit, OnDestroy
         this.userInactivityTimeout = window.gamePlatformSettings.gamePlayerInactivityTimeout;
         
         if( isDevMode() ) {
-            this.developementClass  = 'developement';
+            this.devMode = true;
+            this.developementClass = 'developement';
         }
         
         if ( ! this.authService.getAuth() && window.gamePlatformSettings.apiVerifySiganature.length ) {

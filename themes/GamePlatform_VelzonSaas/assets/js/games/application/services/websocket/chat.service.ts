@@ -1,4 +1,5 @@
-import { Injectable, Inject, OnDestroy } from '@angular/core';
+import { Injectable, Inject, OnDestroy, isDevMode } from '@angular/core';
+import { Router, UrlSerializer } from '@angular/router';
 
 import { ChatMessageDto } from '@vankosoft/game-platform';
 import { ChatUsersDto } from '@vankosoft/game-platform';
@@ -17,8 +18,13 @@ declare global {
 export class ChatService implements OnDestroy
 {
     socket: WebSocket | undefined;
+    url: string = '';
     
-    constructor( @Inject( AppStateService ) private appState: AppStateService ) {}
+    constructor(
+        @Inject( AppStateService ) private appState: AppStateService,
+        @Inject( Router ) private router: Router,
+        @Inject( UrlSerializer ) private serializer: UrlSerializer,
+    ) {}
     
     connect()
     {
@@ -32,10 +38,19 @@ export class ChatService implements OnDestroy
     
     getUri()
     {
+        this.url    = window.gamePlatformSettings.useWebsocketSwoole ?
+                            window.gamePlatformSettings.socketSwooleGameUrl :
+                            window.gamePlatformSettings.socketGameUrl;
+                            
         const user = this.appState.user.getValue();
+        var queryParams: any = {
+            userId: user.id
+        };
         
-        return `${window.gamePlatformSettings.socketChatUrl}?userId=${user.id}`;
-        // return `${window.gamePlatformSettings.socketSwooleChatUrl}?userId=${user.id}`;
+        const tree  = this.router.createUrlTree([], { queryParams: queryParams } );
+        const url   = this.url + this.serializer.serialize( tree );
+        
+        return url;
     }
     
     onOpen( event: Event ): void

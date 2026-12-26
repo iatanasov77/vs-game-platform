@@ -288,6 +288,10 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         this.started = false;
         this.wsService.exitGame();
         this.sound.fadeIntro();
+        
+        
+        // cookieService
+        alert( 'Backgammon Container Destroyed !!!' );
     }
     
     ngOnChanges( changes: SimpleChanges ): void

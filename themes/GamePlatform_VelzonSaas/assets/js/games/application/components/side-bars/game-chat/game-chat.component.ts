@@ -128,6 +128,9 @@ export class GameChatComponent implements OnInit, OnDestroy
     
     isLoggedIn(): boolean
     {
+        // Debugging
+        return true;
+        
         return !! this.stateService.user.getValue();
     }
 }

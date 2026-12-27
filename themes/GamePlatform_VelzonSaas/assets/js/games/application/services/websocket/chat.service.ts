@@ -39,8 +39,8 @@ export class ChatService implements OnDestroy
     getUri()
     {
         this.url    = window.gamePlatformSettings.useWebsocketSwoole ?
-                            window.gamePlatformSettings.socketSwooleGameUrl :
-                            window.gamePlatformSettings.socketGameUrl;
+                            window.gamePlatformSettings.socketSwooleChatUrl :
+                            window.gamePlatformSettings.socketChatUrl;
                             
         const user = this.appState.user.getValue();
         var queryParams: any = {

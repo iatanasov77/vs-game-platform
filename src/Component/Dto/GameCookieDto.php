@@ -15,10 +15,10 @@ class GameCookieDto
     public string $game;
     
     /** @var PlayerColor */
-    public PlayerColor $color;
+    public PlayerColor $myColor;
     
     /** @var PlayerPosition */
-    public PlayerPosition $position;
+    public PlayerPosition $myPosition;
     
     /** @var PlayerPosition */
     public ?PlayerPosition $dummyPlayer;

@@ -63,7 +63,7 @@ export class UserMessageDialogComponent implements OnInit, OnDestroy
             if( this.timeLeft > 0 ) {
                 this.timeLeft--;
             } else {
-                this.dismissModal();
+                this.exitGame();
             }
         }, 1000 );
     }

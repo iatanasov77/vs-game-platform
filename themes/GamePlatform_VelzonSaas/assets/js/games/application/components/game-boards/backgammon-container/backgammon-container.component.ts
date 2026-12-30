@@ -49,6 +49,7 @@ import { GameCookieDto } from '@vankosoft/game-platform';
 import { CookieService } from 'ngx-cookie-service';
 
 // BoardGame Interfaces
+import { IAuth } from '@vankosoft/game-platform';
 import { UserDto } from '@vankosoft/game-platform';
 import { GameState } from '@vankosoft/game-platform';
 import { BoardGameDto } from '@vankosoft/game-platform';
@@ -64,6 +65,7 @@ declare var $: any;
 declare global {
     interface Window {
         gamePlatformSettings: any;
+        NavigationType: any;
     }
 }
 
@@ -207,6 +209,10 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         
         // if game page is refreshed, restore user from login cookie
         if ( ! this.appStateService.user.getValue() ) {
+            this.lobbyButtonsVisible = false;
+            // this.lobbyButtonsVisibleChanged.emit( false );
+            this.dicesVisible = true;
+            
             this.authService.repair();
         }
         
@@ -218,6 +224,7 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
                 this.tutorialService.start();
             }, 1 );
         } else if ( ! this.editing && this.gameId.length ) {
+            alert( `Game ID on Refresh Page.` );
             //this.wsService.connect( this.gameId, this.playAiFlag, this.forGoldFlag );
             this.playGame( this.gameId );
         }
@@ -271,6 +278,8 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         this.rolledSubs.unsubscribe();
         this.oponnetDoneSubs.unsubscribe();
         clearTimeout( this.startedHandle );
+        
+        // this.appStateService.user.clearValue();
         this.appStateService.boardGame.clearValue();
         this.appStateService.myColor.clearValue();
         this.appStateService.dices.clearValue();
@@ -279,6 +288,10 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         this.started = false;
         this.wsService.exitGame();
         this.sound.fadeIntro();
+        
+        
+        // cookieService
+        alert( 'Backgammon Container Destroyed !!!' );
     }
     
     ngOnChanges( changes: SimpleChanges ): void
@@ -472,6 +485,11 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
 
     diceChanged( dto: DiceDto[] ): void
     {
+        if ( window.NavigationType.isPageReload() ) {
+            // alert( `Backgammon Container diceChanged: ${JSON.stringify( dto )}` );
+            // console.log( `Backgammon Container diceChanged: ${JSON.stringify( dto )}` );
+        }
+        
         this.dicesDto = dto;
         this.setRollButtonVisible();
         this.setSendVisible();
@@ -479,7 +497,7 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         this.fireResize();
         
         const game = this.appStateService.boardGame.getValue();
-        //this.exitVisible = game?.playState !== GameState.playing && game?.playState !== GameState.requestedDoubling;
+        this.exitVisible = game?.playState !== GameState.playing && game?.playState !== GameState.requestedDoubling;
     }
     
     moveAnimFinished(): void
@@ -699,6 +717,8 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
 
     async playAi()
     {
+        // alert( 'Backgammon Play AI Clicked' );
+        
         this.playAiQuestion = false;
         this.inviteFriendVisible = false;
         this.wsService.exitGame();
@@ -814,6 +834,14 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
     
     playGame( gameId: string ): void
     {
+        const auth = this.authService.getAuth();
+        if ( ! auth ) {
+            return;
+        }
+        
+        // Add Backgamon User in Local Storage
+        this.authService.signIn( this.authService.createUserDto( auth ), auth.apiToken );
+        
         const game      = this.appStateService.boardGame.getValue();
         const myColor   = this.appStateService.myColor.getValue();
         //console.log( 'GameDto Object: ', game );
@@ -878,6 +906,7 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
     {
         if ( this.queryParamsService.gameId.getValue() ) {
             this.gameId = this.queryParamsService.gameId.getValue();
+            // alert( `Game ID: ${this.gameId}` );
         }
         
         this.playAiFlag = this.queryParamsService.playAi.getValue() === true;
@@ -885,6 +914,10 @@ export class BackgammonContainerComponent implements OnInit, AfterViewInit, OnDe
         this.lokalStake = 0;
         this.tutorial = this.queryParamsService.tutorial.getValue() === true;
         this.editing = this.queryParamsService.editing.getValue() === true;
+        
+        if ( window.NavigationType.isPageReload() ) {
+            // alert( `PlayAiFlag: ${this.playAiFlag}` );
+        }
     }
     
     selectGameRoomSuccess(): void

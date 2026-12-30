@@ -21,7 +21,7 @@ use App\Component\Dto\Actions\TestMercureMessageActionDto;
 use App\Component\Dto\Actions\GameLobbyCreatedActionDto;
 use App\Component\Dto\Actions\JoinGameLobbyActionDto;
 use App\Component\Dto\Actions\LeaveGameLobbyActionDto;
-use App\Component\Dto\Actions\MercureDisconnectPlayerActionDto;
+use App\Component\Dto\Actions\MercureConnectionActionDto;
 
 // Types
 use App\Component\GamePlatform;
@@ -161,8 +161,11 @@ class MercureManager extends AbstractMercureManager
             $json = $this->serializer->serialize( $action, JsonEncoder::FORMAT );
             
             return $json;
-        } else if ( $actionName == MercureActionNames::disconnectPlayer ) {
-            $action = $this->serializer->deserialize( $actionText, MercureDisconnectPlayerActionDto::class, JsonEncoder::FORMAT );
+        } else if ( $actionName == MercureActionNames::mercureConnection ) {
+            $action = $this->serializer->deserialize( $actionText, MercureConnectionActionDto::class, JsonEncoder::FORMAT );
+            
+            $this->mercurePublisher->publishData( $topic, $action );
+            $json = $this->serializer->serialize( $action, JsonEncoder::FORMAT );
             
             return $json;
         }

@@ -1,13 +1,14 @@
-import { Component, OnInit, OnDestroy, Inject, Input } from '@angular/core';
+import { Component, OnInit, Inject, Input } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { AppStateService } from '../../../state/app-state.service';
 import { GameService } from '../../../services/game.service'
 import { EventSourceService } from '../../../services/event-source.service';
 
 import { Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
-import { Observable, map, merge } from 'rxjs';
+import { Observable, Subscription, map, merge } from 'rxjs';
 
-import { IPlayer } from '@vankosoft/game-platform';
+import { GamePlayerDto } from '@vankosoft/game-platform';
 import { IMercureAction } from '@vankosoft/game-platform';
 
 import templateString from './game-players.component.html'
@@ -28,24 +29,29 @@ declare global {
     template: templateString || 'Template Not Loaded !!!',
     styles: [cssString || 'CSS Not Loaded !!!']
 })
-export class GamePlayersComponent implements OnInit, OnDestroy
+export class GamePlayersComponent implements OnInit
 {
-    eventSourceSubscription: any;
+    players$: Observable<GamePlayerDto[]>;
+    playerSubs: Subscription;
     
     showSpinner = true;
-    players: null | IPlayer[] = null;
+    players: GamePlayerDto[] | undefined;
     
     sseClient$: Observable<Event>;
     topicUri: string;
-    sseResponseType: string = 'event';
     
     constructor(
         @Inject( TranslateService ) private translate: TranslateService,
+        @Inject( AppStateService ) private appStateService: AppStateService,
         @Inject( GameService ) private gameService: GameService,
         @Inject( EventSourceService ) private sseService: EventSourceService
     ) {
-        this.topicUri = `${context.backendURL}/${window.gamePlatformSettings.gameSlug}`;
-        this.sseClient$ = this.sseService.createNgxSseClientStream( this.topicUri, this.sseResponseType );
+        // this.topicUri = `${context.backendURL}/${window.gamePlatformSettings.gameSlug}`;
+        this.topicUri = `${context.apiURL}/players`;
+        this.sseClient$ = this.sseService.createNgxSseClientStream( this.topicUri );
+        
+        this.players$ = this.appStateService.gamePlayers.observe();
+        this.playerSubs = this.appStateService.gamePlayers.observe().subscribe( this.playerChanged.bind( this ) );
     }
     
     ngOnInit(): void
@@ -53,28 +59,21 @@ export class GamePlayersComponent implements OnInit, OnDestroy
         this.loadPlayers();
     }
     
-    ngOnDestroy(): void
+    playerChanged( dto: GamePlayerDto[] ): void
     {
-        if ( this.eventSourceSubscription ) {
-            this.eventSourceSubscription.unsubscribe();
-            // this.sseService.close();
-        }
-    }
-    
-    updatePlayers( action: IMercureAction ): void
-    {
-        // console.log( action );
-        this.loadPlayers();
+        // this.openDebugWindowDialog( `App State Rooms Changed: ${JSON.stringify( dto )}` );
+        this.players  = dto;
     }
     
     loadPlayers(): void
     {
-        this.gameService.loadPlayers().subscribe( ( players: IPlayer[] ) => {
+        this.gameService.loadPlayers().subscribe( ( players: GamePlayerDto[] ) => {
             // console.log( rooms );
             // alert( `Game Rooms: ${JSON.stringify( players )}` );
             
             this.showSpinner    = false;
             this.players        = players;
+            this.appStateService.gamePlayers.setValue( players );
         });
     }
 }

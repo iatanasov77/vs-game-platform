@@ -24,7 +24,6 @@ export class TestUserPaymentComponent implements OnInit
     @Input() isLoggedIn: boolean = false;
     
     sseClient$: Observable<Event>;
-    sseResponseType: string = 'event';
     
     constructor(
         @Inject( EventSourceService ) private sseService: EventSourceService,
@@ -36,7 +35,7 @@ export class TestUserPaymentComponent implements OnInit
         };
         const topic = new PaymentTopic( `https://topics.domain.com/${user.id}/payments` );
         
-        this.sseClient$ = this.sseService.createNgxSseClientStream( topic.getTopic(), this.sseResponseType );
+        this.sseClient$ = this.sseService.createNgxSseClientStream( topic.getTopic() );
     }
     
     ngOnInit(): void

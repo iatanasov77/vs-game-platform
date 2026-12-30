@@ -1,6 +1,6 @@
 Backgammon
 ============
-https://www.codeproject.com/Articles/5297405/Online-Backgammon
+https://github.com/KristianEkman/Backgammon
 https://backgammon.azurewebsites.net/
 
 

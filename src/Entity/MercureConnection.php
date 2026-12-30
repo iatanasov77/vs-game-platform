@@ -1,6 +1,7 @@
 <?php namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\DBAL\Types\Types;
 use Sylius\Component\Resource\Model\ResourceInterface;
 use Sylius\Component\Resource\Model\ToggleableTrait;
 use App\Entity\UserManagement\User;
@@ -20,6 +21,9 @@ class MercureConnection implements ResourceInterface
     #[ORM\JoinColumn(name: "user_id", referencedColumnName: "id")]
     private $user;
     
+    #[ORM\Column(name: "last_activity", type: Types::DATETIME_MUTABLE, nullable: true)]
+    private $lastActivity;
+    
     /** @var bool */
     #[ORM\Column(name: "active", type: "boolean", options: ["default" => 0])]
     protected $enabled = true;
@@ -37,6 +41,18 @@ class MercureConnection implements ResourceInterface
     public function setUser( User $user ): self
     {
         $this->user = $user;
+        
+        return $this;
+    }
+    
+    public function getLastActivity(): ?\DateTimeInterface
+    {
+        return $this->lastActivity;
+    }
+    
+    public function setLastActivity( \DateTimeInterface $lastActivity ): self
+    {
+        $this->lastActivity = $lastActivity;
         
         return $this;
     }

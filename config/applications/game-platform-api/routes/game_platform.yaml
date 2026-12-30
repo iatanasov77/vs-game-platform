@@ -63,3 +63,11 @@ vs_api_finish_game:
 vs_api_mercure_publish:
     path: /api/mercure-publish
     controller: App\Controller\Api\MercurePublishController::index
+
+vs_api_mercure_last_activity:
+    path: /api/mercure-last-activity
+    controller: App\Controller\Api\MercurePublishController::index
+
+vs_api_mercure_update_last_activity:
+    path: /api/update-user-activity
+    controller: App\Controller\Api\UpdateUserActivityController::index

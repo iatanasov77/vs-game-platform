@@ -14,6 +14,7 @@ import {
     UserDto,
     GameState,
     GameDto,
+    GamePlayerDto,
     GameRoomDto
 } from '@vankosoft/game-platform';
 
@@ -90,6 +91,7 @@ export class AppStateService
     
     chessOpponentMove: StateObject<ChessMoveDto>;
     
+    gamePlayers: StateObject<GamePlayerDto[]>;
     gameRooms: StateObject<GameRoomDto[]>;
     
     constructor()
@@ -153,6 +155,9 @@ export class AppStateService
         this.contractBridgeScore = new StateObject<ContractBridgeScoreDto>();
         
         this.chessOpponentMove = new StateObject<ChessMoveDto>();
+        
+        this.gamePlayers = new StateObject<GamePlayerDto[]>();
+        this.gamePlayers.setValue( [] );
         
         this.gameRooms = new StateObject<GameRoomDto[]>();
         this.gameRooms.setValue( [] );

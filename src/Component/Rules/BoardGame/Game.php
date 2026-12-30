@@ -75,8 +75,12 @@ abstract class Game implements GameInterface
         $this->logger   = $logger;
     }
     
+    /* STATIC FUNCTION
     public static function CalcPointsLeft( Game &$game ): void
     {
+        $black = 0;
+        $white = 0;
+        
         foreach ( $game->Points as $point ) {
             $blackCheckers  = $point->Checkers->filter(
                 function( $entry ) {
@@ -84,7 +88,7 @@ abstract class Game implements GameInterface
                 }
             );
             foreach ( $blackCheckers as $ckr ) {
-                $game->Players[PlayerColor::Black->value]->PointsLeft += 25 - $point->BlackNumber;
+                $black += 25 - $point->BlackNumber;
             }
             
             $whiteCheckers  = $point->Checkers->filter(
@@ -93,9 +97,42 @@ abstract class Game implements GameInterface
                 }
             );
             foreach ( $whiteCheckers as $ckr ) {
-                $game->Players[PlayerColor::White->value]->PointsLeft += 25 - $point->WhiteNumber;
+                $white += 25 - $point->WhiteNumber;
             }
         }
+        
+        $game->Players[PlayerColor::Black->value]->PointsLeft = $black;
+        $game->Players[PlayerColor::White->value]->PointsLeft = $white;
+    }
+    */
+    public function CalcPointsLeft(): void
+    {
+        $black = 0;
+        $white = 0;
+        
+        foreach ( $this->Points as $point ) {
+            $blackCheckers  = $point->Checkers->filter(
+                function( $entry ) {
+                    return $entry && $entry->Color === PlayerColor::Black;
+                }
+                );
+            foreach ( $blackCheckers as $ckr ) {
+                $black += 25 - $point->BlackNumber;
+            }
+            
+            $whiteCheckers  = $point->Checkers->filter(
+                function( $entry ) {
+                    return $entry && $entry->Color === PlayerColor::White;
+                }
+                );
+            foreach ( $whiteCheckers as $ckr ) {
+                $white += 25 - $point->WhiteNumber;
+            }
+        }
+        
+        $this->logger->log( "Black Left Points: {$black}", 'GameManager' );
+        $this->Players[PlayerColor::Black->value]->PointsLeft = $black;
+        $this->Players[PlayerColor::White->value]->PointsLeft = $white;
     }
     
     abstract public function SetStartPosition(): void;

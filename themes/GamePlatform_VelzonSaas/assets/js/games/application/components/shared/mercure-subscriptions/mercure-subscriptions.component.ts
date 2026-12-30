@@ -49,7 +49,6 @@ export class MercureSubscriptionsComponent implements OnInit
     
     sseClient$: Observable<Event>;
     topicUri: string;
-    sseResponseType: string = 'event';
     
     constructor(
         @Inject( TranslateService ) private translateService: TranslateService,
@@ -58,7 +57,7 @@ export class MercureSubscriptionsComponent implements OnInit
         @Inject( NgbModal ) private ngbModal: NgbModal,
     ) {
         this.topicUri = `${context.backendURL}/test-multiplayer-lobby/${window.gamePlatformSettings.gameSlug}`;
-        this.sseClient$ = this.sseService.createNgxSseClientStream( this.topicUri, this.sseResponseType );
+        this.sseClient$ = this.sseService.createNgxSseClientStream( this.topicUri );
     }
     
     ngOnInit(): void

@@ -14,6 +14,7 @@ parameters:
     # For Example: WEBSOCKET_GAME_LOGGER_CONTEXTS='["GameServer","GameService","GameManager","GamePlay","GenerateMoves","FirstThrowState","SwitchPlayer","EngineGenerateMoves"]'
     #######################################################################################################################
     env(WEBSOCKET_GAME_LOGGER_CONTEXTS): '[]'
+    env(WEBSOCKET_CHAT_LOGGER_CONTEXTS): '[]'
 
     app_end_game_on_total_think_time_elapse: '%env(bool:END_GAME_ON_TOTAL_THINK_TIME_ELAPSE)%'
     app_join_game_route: 'app_join_game_room_in_position'
@@ -62,6 +63,15 @@ services:
     ##############################################################
     # Custom Loggers
     ##############################################################
+    app_chat_logger:
+        class: App\Component\Logger\ChatLogger
+        public: true
+        arguments:
+            - '@monolog.logger.websocket_chat'
+            - '%env(APP_ENV)%'
+            - '%kernel.project_dir%'
+            - '%env(json:WEBSOCKET_CHAT_LOGGER_CONTEXTS)%'
+    
     app_game_logger:
         class: App\Component\Logger\GameLogger
         public: true
@@ -145,6 +155,26 @@ services:
             - '@app_game_logger'
             - '@app_game_service'
             - '@vsapp.repository.game_sessions'
+    
+    app_chat_service:
+        class: App\Component\ChatService
+        public: true
+        shared: true
+        arguments:
+            - '@app_chat_logger'
+            - '@serializer'
+            - '@event_dispatcher'
+            - '@vs_users.repository.users'
+            - '@vs_users.security_bridge'
+        tags:
+            - { name: app.chat_service, priority: -2000 }
+            #- { name: kernel.event_listener, event: kernel.response, priority: -2000 }
+    
+    app_chat_event_listener:
+        class: App\EventListener\ChatEventListener
+        arguments:
+            - '@app_chat_logger'
+            - '@app_chat_service'
     
     ##############################################################
     # Game Rules

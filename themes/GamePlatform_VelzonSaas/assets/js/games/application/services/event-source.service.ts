@@ -10,7 +10,9 @@ import {
     MercureActionDto,
     GameLobbyCreatedActionDto,
     JoinGameLobbyActionDto,
-    LeaveGameLobbyActionDto
+    LeaveGameLobbyActionDto,
+    MercureConnectionActionDto,
+    LastActivityDto,
 } from '@vankosoft/game-platform';
 
 import { AppConstants } from "../constants";
@@ -40,6 +42,7 @@ declare var $: any;
 })
 export class EventSourceService
 {
+    private responseType: string;
     private url: string;
     private sseClientStream: Observable<Event> | null;
     private sseSubscription: Subscription | null;
@@ -60,6 +63,7 @@ export class EventSourceService
         @Inject( AuthService ) private authService: AuthService,
         @Inject( HttpClient ) private httpClient: HttpClient,
     ) {
+        this.responseType = 'event';
         this.url = `${context.apiURL}`;
         this.sseClientStream    = null;
         this.sseSubscription    = null;
@@ -73,16 +77,16 @@ export class EventSourceService
      * Try to Use 'ngx-sse-client'
      * https://www.npmjs.com/package/ngx-sse-client
      */
-    createNgxSseClientStream( topicUri: string, responseType: string ): Observable<Event>
+    createNgxSseClientStream( topicUri: string ): Observable<Event>
     {
         let options = {
             keepAlive: true,
             reconnectionDelay: 1000,
-            responseType: responseType // responseType: 'event'
+            responseType: this.responseType
         } as const;
         
         this.sseClientStream = this.createNgxSseClient( topicUri, options );
-        this.sseSubscription = this.subscribeNgxSseClientStream( this.sseClientStream, responseType );
+        this.sseSubscription = this.subscribeNgxSseClientStream( this.sseClientStream );
         
         return this.sseClientStream;
     }
@@ -122,6 +126,19 @@ export class EventSourceService
         }
     }
     
+    setLastActivity( lastActivityDto: LastActivityDto, idToken: string ): void
+    {
+        const headers   = ( new HttpHeaders() ).set( "Authorization", "Bearer " + idToken );
+        var url         = `${this.url}/account/signin`;
+        
+        // Gets or creates the user in backgammon database.
+        this.httpClient.post<LastActivityDto>( url, lastActivityDto, {headers} ).pipe(
+            map( ( data: any ) => { return data; } )
+        ).subscribe( ( lastActivityDto: LastActivityDto ) => {
+            
+        });
+    }
+    
     private loadMercureSubscriptionsFromBackend(): Observable<any>
     {
         const headers   = ( new HttpHeaders() ).set( "Authorization", "Bearer " + this.authService.getApiToken() );
@@ -158,9 +175,9 @@ export class EventSourceService
         return this.sseClient.stream( hub, options );
     }
     
-    private subscribeNgxSseClientStream( sseClient: any, responseType: string ): Subscription
+    private subscribeNgxSseClientStream( sseClient: any ): Subscription
     {
-        if ( responseType == 'event' ) {
+        if ( this.responseType == 'event' ) {
             return sseClient.subscribe( this.handleNgxSseEventResponse.bind( this ) );
         }
         
@@ -196,9 +213,26 @@ export class EventSourceService
         
         const action = JSON.parse( message.data ) as MercureActionDto;
         switch ( action.actionName ) {
+            case MercureActionNames.mercureConnection: {
+                const dto = JSON.parse( message.data ) as MercureConnectionActionDto;
+                // alert( `NgxSseClient MercureConnectionActionDto: ` );
+                
+                let  gamePlayers = this.appState.gamePlayers.getValue();
+                let updatedPlayers = gamePlayers.map( player => {
+                    if ( player.id == dto.player.id) {
+                        return { ...player, ...dto.player }; // Return a new object with updated properties
+                    }
+                    
+                    return player; // Return unchanged object
+                });
+                
+                this.appState.gamePlayers.setValue( updatedPlayers );
+                
+                break;
+            }
             case MercureActionNames.gameLobbyCreated: {
                 const dto = JSON.parse( message.data ) as GameLobbyCreatedActionDto;
-                // alert( `NgxSseClient GameRoomDto: ${dto.room}` );
+                // alert( `NgxSseClient Game Lobby Created: ${dto.room}` );
                 
                 // Can Use: https://ngrx.io/guide/data
                 const gameRooms = this.appState.gameRooms.getValue();
@@ -208,23 +242,33 @@ export class EventSourceService
             }
             case MercureActionNames.joinGameLobby: {
                 const dto = JSON.parse( message.data ) as JoinGameLobbyActionDto;
-                // alert( `NgxSseClient GameRoomDto: ${dto.room}` );
+                // alert( `NgxSseClient Game Lobby Joined: ${dto.room}` );
                 
                 let gameRooms = this.appState.gameRooms.getValue();
-                gameRooms.map( ( room ) => room.id == dto.room.id ? dto.room : room );
-                
-                this.appState.gameRooms.setValue( gameRooms );
+                let updatedRooms = gameRooms.map( room => {
+                    if ( room.id == dto.room.id) {
+                        return { ...room, ...dto.room }; // Return a new object with updated properties
+                    }
+                    
+                    return room; // Return unchanged object
+                });
+                this.appState.gameRooms.setValue( updatedRooms );
                 
                 break;
             }
             case MercureActionNames.leaveGameLobby: {
                 const dto = JSON.parse( message.data ) as LeaveGameLobbyActionDto;
-                // alert( `NgxSseClient GameRoomDto: ${dto.room}` );
+                // alert( `NgxSseClient Game Lobby Leaved: ${dto.room}` );
                 
                 let gameRooms = this.appState.gameRooms.getValue();
-                gameRooms.map( ( room ) => room.id == dto.room.id ? dto.room : room );
-                
-                this.appState.gameRooms.setValue( gameRooms );
+                let updatedRooms = gameRooms.map( room => {
+                    if ( room.id == dto.room.id) {
+                        return { ...room, ...dto.room }; // Return a new object with updated properties
+                    }
+                    
+                    return room; // Return unchanged object
+                });
+                this.appState.gameRooms.setValue( updatedRooms );
                 
                 break;
             }

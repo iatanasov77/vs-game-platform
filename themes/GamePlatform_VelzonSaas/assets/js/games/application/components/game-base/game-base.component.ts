@@ -6,7 +6,7 @@ import { Subscription } from 'rxjs';
 import {
     IAuth,
     IPlayer,
-    MercureDisconnectPlayerActionDto
+    LastActivityDto
 } from '@vankosoft/game-platform';
 
 import { AuthService } from '../../services/auth.service'
@@ -31,15 +31,16 @@ declare global {
 })
 export class GameBaseComponent implements OnInit, OnDestroy
 {
+    devMode: boolean = false;
+    developementClass: string   = '';
+    
     authSubs: Subscription | undefined;
+    currentPlayer: IPlayer | undefined;
+    userInactivityTimeout: number;
     
     isLoggedIn: boolean         = false;
     introPlaying: boolean       = false;
     hasPlayer: boolean          = false;
-    developementClass: string   = '';
-    currentPlayer: IPlayer | undefined;
-    
-    userInactivityTimeout: number; 
     
     constructor(
         protected authService: AuthService,
@@ -52,12 +53,14 @@ export class GameBaseComponent implements OnInit, OnDestroy
         this.userInactivityTimeout = window.gamePlatformSettings.gamePlayerInactivityTimeout;
         
         if( isDevMode() ) {
-            this.developementClass  = 'developement';
+            this.devMode = true;
+            this.developementClass = 'developement';
         }
         
         if ( ! this.authService.getAuth() && window.gamePlatformSettings.apiVerifySiganature.length ) {
             this.authSubs = this.authService.loginBySignature( window.gamePlatformSettings.apiVerifySiganature  ).subscribe( ( auth ) => {
                 // alert( `Login By Signature Response: ${JSON.stringify( auth )}` );
+                this.authService.createAuth( auth );
             });
         }
     }
@@ -139,11 +142,20 @@ export class GameBaseComponent implements OnInit, OnDestroy
             modalRef.componentInstance.disconnectPlayer.subscribe( () => {
                 alert( `Disconnect Current Player: ${JSON.stringify( this.currentPlayer )}` );
                 
+                this.activityService.updateUserActivity().subscribe( response => {
+                    alert( `updateUserActivity Response: ${response}` );
+                });
+                
                 if ( this.currentPlayer ) {
-                    this.gameService.disconnectMercureConnection( this.currentPlayer );
+                    // this.gameService.disconnectMercureConnection( this.currentPlayer );
                     this.activityService.stopMonitoring();
                 }
             });
         }, this.userInactivityTimeout );
+        
+        this.activityService.getActivityEvents().subscribe( x => {
+            // console.log( x );
+            this.activityService.userActivity();
+        });
     }
 }

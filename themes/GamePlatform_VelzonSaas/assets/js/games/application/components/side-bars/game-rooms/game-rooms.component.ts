@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Inject, Input } from '@angular/core';
+import { Component, OnInit, Inject, Input } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { AppStateService } from '../../../state/app-state.service';
 import { GameService } from '../../../services/game.service';
@@ -28,17 +28,16 @@ declare global {
     template: templateString || 'Template Not Loaded !!!',
     styles: [cssString || 'CSS Not Loaded !!!']
 })
-export class GameRoomsComponent implements OnInit, OnDestroy
+export class GameRoomsComponent implements OnInit
 {
-    eventSourceSubscription: any;
+    rooms$: Observable<GameRoomDto[]>;
+    roomSubs: Subscription;
     
     showSpinner = true;
-    
     gameRooms: GameRoomDto[] | undefined;
     
     sseClient$: Observable<Event>;
     topicUri: string;
-    sseResponseType: string = 'event';
     
     constructor(
         @Inject( TranslateService ) private translate: TranslateService,
@@ -47,7 +46,10 @@ export class GameRoomsComponent implements OnInit, OnDestroy
         @Inject( EventSourceService ) private sseService: EventSourceService
     ) {
         this.topicUri = `${context.backendURL}/${window.gamePlatformSettings.gameSlug}`;
-        this.sseClient$ = this.sseService.createNgxSseClientStream( this.topicUri, this.sseResponseType );
+        this.sseClient$ = this.sseService.createNgxSseClientStream( this.topicUri );
+        
+        this.rooms$ = this.appStateService.gameRooms.observe();
+        this.roomSubs = this.appStateService.gameRooms.observe().subscribe( this.roomChanged.bind( this ) );
     }
     
     ngOnInit(): void
@@ -55,12 +57,10 @@ export class GameRoomsComponent implements OnInit, OnDestroy
         this.loadGameRooms();
     }
     
-    ngOnDestroy(): void
+    roomChanged( dto: GameRoomDto[] ): void
     {
-        if ( this.eventSourceSubscription ) {
-            this.eventSourceSubscription.unsubscribe();
-            // this.sseService.close();
-        }
+        // this.openDebugWindowDialog( `App State Rooms Changed: ${JSON.stringify( dto )}` );
+        this.gameRooms  = dto;
     }
     
     loadGameRooms(): void

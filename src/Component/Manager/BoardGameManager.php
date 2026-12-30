@@ -22,6 +22,7 @@ use App\Component\Utils\Guid;
 
 use App\Entity\GamePlayer;
 use App\Entity\TempPlayer;
+use App\Component\Rules\BoardGame\BackgammonGame;
 use App\Component\Rules\BoardGame\Player;
 
 abstract class BoardGameManager extends AbstractGameManager
@@ -35,12 +36,14 @@ abstract class BoardGameManager extends AbstractGameManager
         $restoreAction->game = $gameDto;
         $restoreAction->myColor = $myColor;
         
-        // @TODO May be i can check if the game have Dices.
-        $restoreAction->dices = $this->Game->Roll->map(
-            function( $entry ) {
-                return Mapper::DiceToDto( $entry );
-            }
-        )->toArray();
+        if ( $this->Game instanceof BackgammonGame ) {
+            $restoreAction->dices = $this->Game->Roll->map(
+                function( $entry ) {
+                    return Mapper::DiceToDto( $entry );
+                }
+            )->toArray();
+            $this->logger->log( 'Restore Action Dices: ' . \print_r( $restoreAction->dices, true ), 'GameManager' );
+        }
         
         if ( $myColor == PlayerColor::Black ) {
             $this->Clients->set( PlayerColor::Black->value, $socket );
@@ -281,7 +284,7 @@ abstract class BoardGameManager extends AbstractGameManager
         $player->Id = $dbUser != null ? $dbUser->getId() : 0;
         $player->Guid = $dbUser != null ? $dbUser->getGuid() : Guid::Empty();
         $player->Name = $dbUser != null ? $dbUser->getName() : "Guest";
-        $player->Photo = $dbUser != null && $dbUser->getShowPhoto() ? $this->getPlayerPhotoUrl( $dbUser ) : "";
+        $player->Photo = $dbUser != null ? $this->getPlayerPhotoUrl( $dbUser ) : "";
         $player->Elo = $dbUser != null ? $dbUser->getElo() : 0;
         
         if ( $this->Game->IsGoldGame ) {

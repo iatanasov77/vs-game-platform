@@ -28,6 +28,7 @@ export class ChatService implements OnDestroy
     
     connect()
     {
+        // alert( 'Chat Websocket Connect !!!' );
         this.cleanup();
         this.socket = new WebSocket( this.getUri() );
         this.socket.onmessage = this.onMessage.bind( this );
@@ -44,7 +45,7 @@ export class ChatService implements OnDestroy
                             
         const user = this.appState.user.getValue();
         var queryParams: any = {
-            userId: user.id
+            userId: user?.id
         };
         
         const tree  = this.router.createUrlTree([], { queryParams: queryParams } );
@@ -93,8 +94,9 @@ export class ChatService implements OnDestroy
     sendMessage( message: string )
     {
         const utcNow = new Date().toISOString();
+        const user = this.appState.user.getValue();
         const dto: ChatMessageDto = {
-            fromUser: this.appState.user.getValue().name,
+            fromUser: user?.name,
             type: 'ChatMessageDto',
             message: message,
             utcDateTime: utcNow

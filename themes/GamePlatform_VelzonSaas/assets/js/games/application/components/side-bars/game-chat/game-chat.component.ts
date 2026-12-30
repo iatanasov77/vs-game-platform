@@ -108,6 +108,8 @@ export class GameChatComponent implements OnInit, OnDestroy
     {
         const ctrl = this.formGroup.get( 'message' );
         const message = ctrl?.value;
+        alert( `Send Chat Message: ${message}` );
+        
         if ( message?.trim() ) {
             ctrl?.setValue( '' );
             this.chatService.sendMessage( message );

@@ -1,3 +1,18 @@
+2.2.0	|	Release date: **30.12.2026**
+============================================
+* New Features:
+  - Improve Debug SSE.
+  - Create Updating User Activity.
+  - Create Updating Mercure Connections on Games Side Bars.
+  - some Changes in Backgammon Game Rules.
+  - Fix Showing Points Left In Backgammon.
+  - Fix Showing Backgamon Players on Board.
+  - Trying to Fix if game page is refreshed, restore user from login cookie.
+  - Fix Chat Service to Use Swoole Websocket when Configured.
+  - Improve Styling of Chat Component.
+  - Working on Chat Component.
+
+
 2.1.1	|	Release date: **16.12.2026**
 ============================================
 * New Features:

@@ -150,6 +150,25 @@ vs_application:
                 attributes:
                     iconClass: "fas fa-bug"
                     environements: ['dev', 'staging']
+            
+            prometheus:
+                name: Prometheus
+                uri: "javascript:;"
+                attributes:
+                    iconClass: "fas fa-tachometer"
+                    environements: ['dev', 'staging']
+                childs:
+                    prometheus:
+                        name: Prometheus
+                        route: prometheus_bundle_prometheus
+                        attributes:
+                            target: '_blank'
+                    
+                    database:
+                        name: Database
+                        route: vs_application_prometheus_exporter_mariadb
+                        attributes:
+                            target: '_blank'
 
         profileMenu:
             profile:

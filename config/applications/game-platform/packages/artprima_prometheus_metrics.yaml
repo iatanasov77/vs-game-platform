@@ -1,0 +1,10 @@
+artprima_prometheus_metrics:
+    # namespace is used to prefix the prometheus metrics
+    namespace: game_platform
+    
+    storage:
+        # DSN of the storage. All parsed values will override explicitly set parameters. Ex: redis://127.0.0.1?timeout=0.1
+        url: ~
+
+        # Known values: in_memory, apcu, apcng, redis
+        type: in_memory
